@@ -405,6 +405,21 @@
                   },
                   "title": "Mister X Moves",
                   "type": "array"
+                },
+                "mister_x_revealed_positions": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": {
+                        "type": "integer"
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Mister X Revealed Positions"
                 }
               },
               "required": [
