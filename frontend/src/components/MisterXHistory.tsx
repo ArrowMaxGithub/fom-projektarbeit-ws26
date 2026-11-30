@@ -4,6 +4,7 @@ import double_ticket from '../assets/double_ticket.svg'
 import generic_ticket from '../assets/generic_ticket.svg'
 import taxi_ticket from '../assets/taxi_ticket.svg'
 import train_ticket from '../assets/train_ticket.svg'
+import NodeBlack from '../assets/nodes/node_black.svg?react'
 
 type MisterXHistoryProps = {
     moves: string[],
@@ -39,8 +40,20 @@ export default function MisterXHistory({ moves, mister_x_show, revealedPositions
 
                 {moves.filter(move => move.startsWith(`${round} - `)).map((move, index) => <img key={index} src={getTicketIcons(move.split("-")[1])} alt={move} title={move} />)}
 
-                {revealedPositions[round] !== undefined && <span>K. {revealedPositions[round]}</span>}
-
+                {revealedPositions[round] !== undefined &&
+                    <svg width={30} height={30} viewBox='0 0 80 80'>
+                        <NodeBlack width={80} height={80} />
+                        <text
+                            fill='#000000'
+                            stroke='#000000'
+                            fontSize={25}
+                            textAnchor='middle'
+                            dominantBaseline='central'
+                            x={40}
+                            y={39}
+                        >{revealedPositions[round]}</text>
+                    </svg>
+                }
             </div>
         )}
     </div>
