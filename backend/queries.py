@@ -847,3 +847,39 @@ class ExportMapQuery:
             return None
         else:
             return {"id": self.map_id, "version": self.map_version}
+
+
+class ImportMapQuery:
+    def __init__(self, conn: DBConnection, sid, map_name: str):
+        self.sid = sid
+        self.map_id = None
+        self.map = None
+
+        with conn.transaction():
+            cursor = conn.cursor()
+            row = cursor.execute(
+                t"""
+                SELECT id, breite, hoehe
+                FROM karte
+                WHERE name = {map_name}
+                ORDER BY version DESC;
+                """
+            ).fetchone()
+            self.map_id = row[0] if row else None
+            dimensions = (row[1], row[2]) if row else None
+            assert self.map_id is not None, f"Keine ID für Karte {map_name} gefunden"
+
+            nodes = get_map_nodes(cursor, self.map_id)
+            connections = get_map_connections(cursor, self.map_id)
+            vehicles = get_map_vehicles(cursor, self.map_id)
+
+            self.map = ExportedMap(
+                name=map_name,
+                dimensions=dimensions,
+                nodes=nodes,
+                connections=connections,
+                vehicles=vehicles,
+            )
+
+    async def fullfill(self, sio: FastAPISocketIO):
+        await sio.emit("import_map", to=self.sid, data=self.map)
