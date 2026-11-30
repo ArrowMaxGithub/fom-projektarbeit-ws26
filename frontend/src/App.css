@@ -2,21 +2,21 @@ hr {
   width: 100%;
 }
 
-* [hidden]{
+* [hidden] {
   display: none !important;
 }
 
 .Clickable {
-    cursor: pointer !important;
-  }
+  cursor: pointer !important;
+}
 
-  .Unclickable {
-    cursor: not-allowed !important;
-  }
+.Unclickable {
+  cursor: not-allowed !important;
+}
 
-  .DefaultCursor {
-    cursor: default;
-  }
+.DefaultCursor {
+  cursor: default;
+}
 
 .App {
   display: flex;
@@ -155,7 +155,7 @@ hr {
     dominant-baseline: central;
   }
 
-  .PlayerFigurine{
+  .PlayerFigurine {
     width: 40px;
     height: 40px;
     transition: transform 0.25s ease-in-out;
@@ -232,7 +232,7 @@ hr {
     }
   }
 
-  .SelectedTicket{
+  .SelectedTicket {
     filter: brightness(150%);
   }
 
@@ -240,7 +240,6 @@ hr {
     display: block;
     width: 30px;
     height: 30px;
-    filter: invert(49%) sepia(4%) saturate(861%) hue-rotate(205deg) brightness(87%) contrast(93%);
   }
 }
 
@@ -268,7 +267,6 @@ hr {
   img {
     width: 35px;
     height: 25px;
-    filter: invert(49%) sepia(4%) saturate(861%) hue-rotate(205deg) brightness(87%) contrast(93%);
   }
 }
 
@@ -338,13 +336,13 @@ hr {
     margin: 0;
   }
 
-  .AccountBarHeader{
+  .AccountBarHeader {
     display: flex;
     align-items: center;
     gap: 10px;
   }
 
-  .AccountBarAction{
+  .AccountBarAction {
     width: 50px;
     height: 50px;
   }
