@@ -239,7 +239,7 @@ class GameState(BaseModel):
                 to_node_id=c.to_node_id
                 if c.from_node_id == player.current_node
                 else c.from_node_id,
-                via=c.via
+                via=c.via,
             )
             for c in conns
         ]
@@ -253,9 +253,8 @@ class GameState(BaseModel):
 
     # Returns a masked copy redacting any non-public game information
     def masked(self, is_start_new_round: bool) -> Self:
-        import copy
-
-        masked = copy.copy(self)
+        masked = self.model_copy()
+        masked.players = [p.model_copy() for p in self.players]
         active_player = masked.get_active_player()
 
         SHOW_MISTER_X_ROUNDS = [4, 9, 14, 19]

@@ -28,7 +28,6 @@ class LoginQuery(Query):
             cursor = conn.cursor()
             # Get existing player by name
             self.player_id = get_player_id(cursor, player_name)
-            self.player_id = get_player_id(cursor, player_name)
 
             # Or insert new player
             # If this failed (e.g. username already taken), the transaction would be rolled back and no changes would be written to the database
@@ -93,11 +92,11 @@ class RoomJoinQuery(Query):
         self.player_id = None
         self.gamestate = None
         self.is_mister_x = False
+        self.is_start_new_round = False
 
         with conn.transaction():
             cursor = conn.cursor()
             self.player_name = get_player_name_by_user_id(cursor, user_id)
-            self.gamestate = get_gamestate(cursor, room_id)
 
             # Insert joining player as spectator; do nothing if player already is part of this game
             cursor.execute(
@@ -119,11 +118,24 @@ class RoomJoinQuery(Query):
                         id_partie = {room_id};
                 """
             ).fetchone()
-
+            self.gamestate = get_gamestate(cursor, room_id)
             self.player_id = row[0] if row else None
             if self.player_id is not None:
                 player = self.gamestate.get_player(self.player_id)
                 self.is_mister_x = player.role == Role.MisterX if player else False
+
+            mister_x = self.gamestate.get_mister_x()
+
+            if mister_x and self.gamestate.info.status == Status.InProgress:
+                self.is_start_new_round = (
+                    self.gamestate.active_player == 1
+                    and get_last_move_ticket_name(
+                        cursor,
+                        self.gamestate.info.current_round,
+                        mister_x.player_id,
+                    )
+                    is None
+                )
 
     async def fullfill(self, sio: FastAPISocketIO):
         if self.player_id is None:
@@ -151,11 +163,14 @@ class RoomJoinQuery(Query):
         # Only Mister-X gets the full gamestate
         if self.is_mister_x:
             await sio.emit(event="gamestate", data=self.gamestate, to=self.sid)
+
         # All other players only get the masked gamestate
-        else:
-            await sio.emit(
-                event="gamestate", data=self.gamestate.masked(True), to=self.sid
-            )
+        await sio.emit(
+            event="gamestate",
+            room=room,
+            data=self.gamestate.masked(self.is_start_new_round),
+            skip_sid=self.sid if self.is_mister_x else None,
+        )
 
         return self.player_id
 
