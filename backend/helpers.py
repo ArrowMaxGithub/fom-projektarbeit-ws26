@@ -41,6 +41,59 @@ def get_mister_x_moves(cursor: Cursor, game_id: int) -> list[tuple[int, str]]:
     return rows
 
 
+def get_mister_x_revealed_positions(
+    cursor: Cursor, gamestate: GameState
+) -> tuple[dict[int, int], bool]:
+    mister_x = gamestate.get_mister_x()
+
+    if mister_x is None or mister_x.starting_node is None:
+        return {}, False
+
+    rows = cursor.execute(
+        t"""
+        SELECT runde, id_verbindung
+        FROM spielzug
+        WHERE id_teilnehmer = {mister_x.player_id}
+        ORDER BY runde, id;
+        """
+    ).fetchall()
+
+    current_round = gamestate.info.current_round
+
+    is_start_new_round = (
+        gamestate.info.status == Status.InProgress
+        and gamestate.active_player == 1
+        and not any(round == current_round for round, _ in rows)
+    )
+
+    current_node = mister_x.starting_node
+    revealed_positions = {}
+
+    for round, connection_id in rows:
+        if round in SHOW_MISTER_X_ROUNDS:
+            revealed_positions.setdefault(round, current_node)
+
+        next_nodes = {
+            c.to_node_id if c.from_node_id == current_node else c.from_node_id
+            for c in gamestate.connections
+            if c.connection_id == connection_id
+            and current_node in (c.from_node_id, c.to_node_id)
+        }
+
+        if len(next_nodes) != 1:
+            return {}, False
+
+        current_node = next_nodes.pop()
+
+    if current_node != mister_x.current_node:
+        return {}, False
+
+    if is_start_new_round and current_round in SHOW_MISTER_X_ROUNDS:
+        revealed_positions.setdefault(current_round, current_node)
+
+    return revealed_positions, is_start_new_round
+
+
 def insert_new_player(cursor: Cursor, player_name: str) -> int:
     row = cursor.execute(
         t"""

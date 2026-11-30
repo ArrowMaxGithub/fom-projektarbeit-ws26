@@ -124,18 +124,10 @@ class RoomJoinQuery(Query):
                 player = self.gamestate.get_player(self.player_id)
                 self.is_mister_x = player.role == Role.MisterX if player else False
 
-            mister_x = self.gamestate.get_mister_x()
-
-            if mister_x and self.gamestate.info.status == Status.InProgress:
-                self.is_start_new_round = (
-                    self.gamestate.active_player == 1
-                    and get_last_move_ticket_name(
-                        cursor,
-                        self.gamestate.info.current_round,
-                        mister_x.player_id,
-                    )
-                    is None
-                )
+            (
+                self.gamestate.mister_x_revealed_positions,
+                self.is_start_new_round,
+            ) = get_mister_x_revealed_positions(cursor, self.gamestate)
 
     async def fullfill(self, sio: FastAPISocketIO):
         if self.player_id is None:

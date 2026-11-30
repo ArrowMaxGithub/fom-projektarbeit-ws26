@@ -12,6 +12,9 @@ export type Players = Player[];
 export type Nodes = MapNode[];
 export type Connections = Connection[];
 export type Vehicles = Vehicle[];
+export type MisterXRevealedPositions = {
+  [k: string]: number;
+} | null;
 export type RootLobbyPayloadArgument1 = GameInfo[];
 
 export interface ChatMessage {
@@ -49,6 +52,7 @@ export interface GameState {
   connections: Connections;
   vehicles: Vehicles;
   mister_x_moves?: string[];
+  mister_x_revealed_positions?: MisterXRevealedPositions;
 }
 export interface Player {
   player_id: number;

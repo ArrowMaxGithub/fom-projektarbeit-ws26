@@ -28,6 +28,23 @@ export default function InGame({ active, socket, setAccountBarHeader, playerId }
 
     useEffect(() => {
         function onGameState(new_gamestate: GameState) {
+            if (new_gamestate.mister_x_revealed_positions != null) {
+                const positions: Record<number, number> = {};
+                let lastPosition: number | null = null;
+
+                for (const [round, nodeId] of Object.entries(new_gamestate.mister_x_revealed_positions)) {
+                    const node = getNode(new_gamestate, nodeId);
+
+                    if (node) {
+                        positions[Number(round)] = node.number;
+                        lastPosition = nodeId;
+                    }
+                }
+
+                setRevealedPositions(positions);
+                setLastMisterXShowPos(lastPosition);
+            }
+
             setGameState((old_gamestate) => {
                 if (old_gamestate === null) {
                     return new_gamestate
@@ -46,6 +63,7 @@ export default function InGame({ active, socket, setAccountBarHeader, playerId }
                 }
 
                 if (
+                    new_gamestate.mister_x_revealed_positions == null &&
                     currentMisterXPos &&
                     mister_x_show.includes(new_gamestate.info.current_round ?? 0) &&
                     active_player === mister_x &&

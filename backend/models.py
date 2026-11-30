@@ -4,6 +4,8 @@ from typing import Self
 
 from pydantic import BaseModel
 
+SHOW_MISTER_X_ROUNDS = [4, 9, 14, 19]
+
 
 class ChatMessage(BaseModel):
     sender: str
@@ -109,6 +111,7 @@ class GameState(BaseModel):
     connections: list[Connection]  # Connections between nodes
     vehicles: list[Vehicle]  # All used vehicles for this map
     mister_x_moves: list[str] = []  # All Mr. X moves
+    mister_x_revealed_positions: dict[int, int] | None = None
 
     def get_mister_x(self) -> Player | None:
         return next((p for p in self.players if p.role == Role.MisterX), None)
@@ -257,7 +260,6 @@ class GameState(BaseModel):
         masked.players = [p.model_copy() for p in self.players]
         active_player = masked.get_active_player()
 
-        SHOW_MISTER_X_ROUNDS = [4, 9, 14, 19]
         mister_x = masked.get_mister_x()
 
         # Should only be true for empty rooms during lobby
