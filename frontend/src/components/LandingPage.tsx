@@ -1,4 +1,5 @@
-import { useState } from "react";
+import GameRules from "./GameRules.tsx";
+import Logo from "../assets/icon_search.svg?react";
 
 type LandingPageProps = {
     active: boolean,
@@ -8,36 +9,58 @@ type LandingPageProps = {
 }
 
 export default function LandingPage({ active, playerName, handleNameChange, handleLogin }: LandingPageProps) {
-    const [showInfo, setShowInfo] = useState(false);
-
-    if (!active){
+    if (!active) {
         return null;
     }
 
     return <div className="LandingPage">
-        <h1> Willkommen bei GeoCatcher</h1>
 
-        <p>Ein Verfolgungspiel zwischen den Detektiven und Mister X.</p>
+        <header className="LandingHeader">
+            <div className="LandingLogo">
+                <Logo />
+                <span>GeoCatcher</span>
+            </div>
 
-        <button onClick={() => setShowInfo(!showInfo)}> Wie funktioniert GeoCatcher?</button>
+            <GameRules />
+        </header>
 
-        {showInfo && <p>
-            Mister X versucht, seinen Verfolgern zu entkommen. Die Detektive müssen ihn innerhalb von 22 Runden aufspühren.
-        </p>}
+        <div className="LandingHero">
 
-        <form onSubmit={(event) => {
-            event.preventDefault();
-            handleLogin();
+            <div className="LandingDescription">
 
-        }}>
-            <input
-                value={playerName}
-                onChange={(event) =>
-                    handleNameChange(event.target.value)
-                }
-                placeholder="Benutzername"
-            />
-            <button type="submit">Login</button>
-        </form>
+                <h1>Willkommen bei<br />GeoCatcher.</h1>
+
+                <h3>Eine Vorfolgungsjagt in deiner Stadt!</h3>
+
+                <p>
+                    Erstelle deine eigene Karte oder wähle eine unter den bereits Erstellten.
+                    Schlüpfe in die Rolle eines Detektivs oder entkomme als Mister X deinen Verfolgern.
+                    Plane deine Spielzügeund und trickse deine Gegner aus.
+                </p>
+            </div>
+
+            <div className="LandingPlay">
+
+                <div className="LandingPreview">
+                    <span>Gameplay-Vorschau</span>
+                </div>
+
+                <h2>Bereit für die Jagd?</h2>
+
+                <form onSubmit={(event) => {
+                    event.preventDefault();
+                    handleLogin();
+                }}>
+                    <input
+                        value={playerName}
+                        onChange={(event) =>
+                            handleNameChange(event.target.value)
+                        }
+                        placeholder="Benutzername"
+                    />
+                    <button type="submit">Jetzt spielen</button>
+                </form>
+            </div>
+        </div>
     </div>
 }

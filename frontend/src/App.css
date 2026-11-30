@@ -28,15 +28,120 @@ hr {
 }
 
 .LandingPage {
-  max-width: 700px;
-  text-align: center;
+  width: 100%;
+  max-width: 1200px;
+  min-height: calc(100vh - 30px);
+  display: flex;
+  flex-direction: column;
 
-  h1 {
-    font-size: 2rem;
+  .LandingHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
   }
 
-  p {
-    line-height: 1.5;
+  .LandingLogo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 2rem;
+    font-weight: bold;
+
+    svg {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  .LandingHero {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 50px;
+  }
+
+  .LandingDescription {
+    flex: 1;
+    min-width: 0;
+
+    h1 {
+      font-size: 4rem;
+      color: white;
+      line-height: 1.2;
+    }
+
+    h3 {
+      color: white;
+    }
+
+    p {
+      line-height: 1.5;
+      font-size: 1.5rem;
+    }
+  }
+
+  .LandingPlay {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    h2 {
+      margin: 0;
+      color: white;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input {
+      padding: 12px;
+      font-size: 1rem;
+    }
+
+    button {
+      padding: 12px;
+      font-size: 1rem;
+      background-color: #646cff;
+      color: white;
+      font-weight: bold;
+    }
+  }
+
+  .LandingPreview {
+    aspect-ratio: 16 / 9;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #20222b;
+    border-radius: 10px;
+  }
+}
+
+.GameRules {
+  width: 600px;
+  max-width: 85vw;
+  max-height: 80vh;
+  box-sizing: border-box;
+  padding: 25px;
+  background-color: #20222b;
+  color: var(--text);
+  border: 1px solid #494c57;
+  border-radius: 10px;
+  line-height: 1.5;
+
+  h1 {
+    color: white;
+  }
+
+  h2 {
+    color: white;
   }
 }
 
