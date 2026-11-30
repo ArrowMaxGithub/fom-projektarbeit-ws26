@@ -25,6 +25,33 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     const [mapName, setmapName] = useState<string>("");
 
     useEffect(() => {
+        function onImport(map: ExportedMap) {
+            console.log(`Karte ${map.name} erfolgreich importiert`);
+            handleResetEditor();
+            setmapName(map.name);
+            setGameState(prev => {
+                console.log(map.nodes);
+                console.log(map.connections);
+
+                const new_gamestate = {
+                    ...prev,
+                    connections: map.connections,
+                    nodes: map.nodes,
+                }
+
+                console.log(new_gamestate);
+                return new_gamestate;
+            });
+        }
+
+        socket.on('import_map', onImport);
+
+        return () => {
+            socket.off('import_map', onImport);
+        };
+    }, [socket])
+
+    useEffect(() => {
         setActiveConn(prev => {
             const nodes = selectedNodes;
             const conn = prev ?? startNewConnection(nodes);
@@ -305,6 +332,10 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         });
     }
 
+    function handleImportMap() {
+        socket.emit("import_map", mapName);
+    }
+
     return <div className="Editor">
         <div className="MainPanel">
             <EditorGameboard gamestate={gamestate} selectedTicket={selectedTicket} selectedNodes={selectedNodes} onClickNode={handleNodeClick} onClickMap={handleMapClick} onAcceptConnection={handleAcceptConnection} onDeleteConnection={handleDeleteConnection} connContextmenu={connContextMenu} nodeToMove={nodeToMove} overlapConn={overlapConn}></EditorGameboard>
@@ -323,8 +354,9 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
                             placeholder=""
                         />
                     </form>
-                    <button onClick={() => confirm("Soll die gesamte Karte zurückgesetzt werden?") ? handleResetEditor() : null}>Karte zurücksetzen</button>
-                    <button onClick={() => confirm("Soll die Karte final exportiert werden?") ? handleExportMap() : null}>Karte exportieren</button>
+                    <button onClick={() => confirm(`Soll die Karte ${mapName} importiert werden?`) ? handleImportMap() : null}>Karte importieren</button>
+                    <button onClick={() => confirm(`Soll die Karte ${mapName} zurückgesetzt werden?`) ? handleResetEditor() : null}>Karte zurücksetzen</button>
+                    <button onClick={() => confirm(`Soll die Karte ${mapName} final exportiert werden?`) ? handleExportMap() : null}>Karte exportieren</button>
                 </div>
                 <div className="EditorInteractions">
                     <EditorTools activeTool={activeTool} activeConnPalette={activeConnPalette} handleSelectTool={handleSelectTool} handleSelectConnPalette={handleSelectConnPalette}></EditorTools>

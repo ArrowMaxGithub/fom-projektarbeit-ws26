@@ -110,6 +110,7 @@ export namespace Root {
     "chat": (...args: [...[message: ChatMessage], ack?: (...args: unknown[]) => void]) => void;
     "choose_role": (...args: [...[choice: ChooseRole], ack?: (...args: unknown[]) => void]) => void;
     "export_map": (...args: [...[exported_map: ExportedMap], ack?: (...args: unknown[]) => void]) => void;
+    "import_map": (...args: [...[map_name: string], ack?: (...args: unknown[]) => void]) => void;
     "login": (...args: [...[player_name: string], ack?: (...args: unknown[]) => void]) => void;
     "logout": (...args: [...[player_id: number], ack?: (...args: unknown[]) => void]) => void;
     "move": (...args: [...[move: Move], ack?: (...args: unknown[]) => void]) => void;
@@ -120,6 +121,7 @@ export namespace Root {
   }
   export interface ServerToClientEvents {
     "gamestate": (...args: [...[GameState], ack?: (...args: unknown[]) => void]) => void;
+    "import_map": (...args: [...[ExportedMap], ack?: (...args: unknown[]) => void]) => void;
     "lobby": (...args: [...[RootLobbyPayloadArgument1], ack?: (...args: unknown[]) => void]) => void;
   }
 }

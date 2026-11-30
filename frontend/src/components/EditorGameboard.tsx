@@ -5,7 +5,7 @@ import { getNode, getNodeStates, getPlayerPerspective } from './GameStateHelpers
 import Mapnode from './Mapnode.tsx';
 import ConnContextMenu from './ConnContextMenu.tsx';
 import Error from '../assets/tools/error.svg?react'
-import { mapConnections, mapNodes, mapPlayers, mapVehicles, translateToSvgCoord } from './GameboardMappings.tsx';
+import { mapConnections, mapNodes, mapPlayers, mapVehicles, translateToSvgCoord, type ConnectionData, type NodeData, type PlayerData, type VehicleData } from './GameboardMappings.tsx';
 import { PlayerFigure } from './PlayerFigure.tsx';
 import { ConnectionLine } from './ConnectionLine.tsx';
 import { VehicleLegend } from './VehicleLegend.tsx';
@@ -30,9 +30,25 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
     const [center, setCenter] = useState<number[]>([500, 500]);
     const [zoom, setZoom] = useState<number>(1.0);
     const [nodeStates, setNodeStates] = useState<NodeState[]>([]);
+    const [mappedConnections, setMappedConnections] = useState<ConnectionData[]>([]);
+    const [mappedNodes, setMappedNodes] = useState<NodeData[]>([]);
+    const [mappedPlayers, setMappedPlayers] = useState<PlayerData[]>([]);
+    const [mappedVehicles, setMappedVehicles] = useState<VehicleData[]>([]);
+
     const nodeSize = 80;
     const view = 1200;
     const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString();
+
+    useEffect(() => {
+        setMappedConnections(mapConnections(gamestate, selectedTicket));
+        console.log(mappedConnections);
+
+        setMappedNodes(mapNodes(gamestate, editorPlayer.player_id, nodeStates, selectedNodes));
+        setMappedPlayers(mapPlayers(gamestate, nodeSize));
+        setMappedVehicles(mapVehicles(gamestate));
+        console.log("Update");
+
+    }, [gamestate, selectedTicket])
 
     useEffect(() => {
         const perspective = getPlayerPerspective(gamestate, 1);
@@ -88,17 +104,17 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             onMouseLeave={(_e) => setIsDragging(false)}>
             {
                 // Draw connections with nudged colored lines
-                mapConnections(gamestate, selectedTicket)
-                    .map(({ id, partsIndex, color, x1, y1, x2, y2 }, _index) =>
-                        <ConnectionLine key={`Connection${id}_${partsIndex}`} id={id} x1={x1} y1={y1} x2={x2} y2={y2} color={color}></ConnectionLine>
-                    )
+
+                mappedConnections.map(({ id, partsIndex, color, x1, y1, x2, y2 }, _index) =>
+                    <ConnectionLine key={`Connection${id}_${partsIndex}`} id={id} x1={x1} y1={y1} x2={x2} y2={y2} color={color}></ConnectionLine>
+                )
             }
             {
                 // Draw nodes as white numbered circles, clickable if legal dst nodes 
-                mapNodes(gamestate, editorPlayer.player_id, nodeStates, selectedNodes)
-                    .map(({ id, number, vehicles, is_legal, is_selected, x, y }, _index) =>
-                        <Mapnode key={id} id={id} number={number} vehicles={vehicles} is_legal={isPlaying ? is_legal : true} is_selected={is_selected} x={x} y={y} onClick={onClickNode}></Mapnode>
-                    )
+
+                mappedNodes.map(({ id, number, vehicles, is_legal, is_selected, x, y }, _index) =>
+                    <Mapnode key={id} id={id} number={number} vehicles={vehicles} is_legal={isPlaying ? is_legal : true} is_selected={is_selected} x={x} y={y} onClick={onClickNode}></Mapnode>
+                )
             }
             {
                 <ConnContextMenu node={getNode(gamestate, connContextmenu)!} onAccept={onAcceptConnection} onDelete={onDeleteConnection}></ConnContextMenu>
@@ -111,15 +127,13 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             }
             {
                 // Show player name and role below player's current node
-                mapPlayers(gamestate, nodeSize)
-                    .map(({ id, color, x, y }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y}></PlayerFigure>)
+                mappedPlayers.map(({ id, color, x, y }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y}></PlayerFigure>)
             }
             {
                 // Show legend of vehicles
-                mapVehicles(gamestate)
-                    .map(({ id, name, color, rect_x, rect_y, text_x, text_y }, _index) =>
-                        <VehicleLegend key={id} id={id} name={name} color={color} rect_x={rect_x} rect_y={rect_y} text_x={text_x} text_y={text_y}></VehicleLegend>
-                    )
+                mappedVehicles.map(({ id, name, color, rect_x, rect_y, text_x, text_y }, _index) =>
+                    <VehicleLegend key={id} id={id} name={name} color={color} rect_x={rect_x} rect_y={rect_y} text_x={text_x} text_y={text_y}></VehicleLegend>
+                )
             }
         </svg>
     )

@@ -147,6 +147,12 @@ async def export_map(sid, exported_map: ExportedMap):
         return await guarded_query(sid, lambda: ExportMapQuery(conn, sid, exported_map))
 
 
+@sio.on("import_map")
+async def import_map(sid, map_name: str):
+    with pool.connection() as conn:
+        return await guarded_query(sid, lambda: ImportMapQuery(conn, sid, map_name))
+
+
 # TODO: Remove in prod
 @sio.on("reset_database")
 async def reset_database(sid):
@@ -156,6 +162,7 @@ async def reset_database(sid):
 # Server-to-client event
 sio.register_emit("lobby", list[GameInfo], namespace="/")
 sio.register_emit("gamestate", GameState, namespace="/")
+sio.register_emit("import_map", ExportedMap, namespace="/")
 
 # Auto-generate asyncapi.json on server start from pydantic-models.
 # Needs to be called at the end of the file after all Socket.IO events.
