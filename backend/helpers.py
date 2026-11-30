@@ -399,6 +399,32 @@ def get_map_nodes(cursor: Cursor, map_id: int) -> list[MapNode]:
     return nodes
 
 
+def get_map_vehicles(cursor: Cursor, map_id: int) -> list[Vehicle]:
+    rows = cursor.execute(
+        t"""
+        SELECT verkehrsmittel.id, verkehrsmittel.name
+        FROM karte
+        JOIN knoten ON karte.id = knoten.id_karte
+        JOIN verbindung AS v ON knoten.id = v.id_startknoten
+        JOIN verkehrsmittel ON v.id_verkehrsmittel = verkehrsmittel.id
+        WHERE knoten.id_karte = {map_id}
+        ORDER BY verkehrsmittel.id;
+        """
+    ).fetchall()
+
+    vehicles = [
+        Vehicle(
+            vehicle_id=vid,
+            name=name,
+        )
+        for (vid, name) in rows
+    ]
+
+    assert len(vehicles) != 0, f"Keine Verkehrsmittel für Karte {map_id} gefunden"
+
+    return vehicles
+
+
 def get_map_connections(cursor, map_id) -> list[Connection]:
     rows = cursor.execute(
         t"""
@@ -421,17 +447,17 @@ def get_map_connections(cursor, map_id) -> list[Connection]:
         FROM knoten
         JOIN complete_line AS cl ON knoten.id = cl.id_startknoten
         WHERE 
-            knoten.id_karte = 3 AND
-            cl.halt_start = TRUE AND cl.halt_ziel = TRUE
+            knoten.id_karte = {map_id} AND
+            cl.halt_start = TRUE
         ORDER BY cl.id, cl.via;
         """
     ).fetchall()
 
     vias = {}
     for cid, from_node, via, to_node, vehicle in rows:
-        vias.setdefault(cid, [])
+        vias.setdefault(cid, set())
         if via:
-            vias[cid].append(via)
+            vias[cid].add(via)
 
     connections = [
         Connection(
@@ -442,6 +468,7 @@ def get_map_connections(cursor, map_id) -> list[Connection]:
             via=vias[cid],
         )
         for cid, from_node, via, to_node, vehicle in rows
+        if from_node not in vias[cid] and to_node not in vias[cid]
     ]
 
     return connections
