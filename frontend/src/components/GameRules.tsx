@@ -40,10 +40,10 @@ export default function GameRules() {
             <h2>Spezialtickets</h2>
             <p>
                 Mit einem Blackticket kann Mister X das verwendete Verkehrsmittel geheim halten und jedes beliebige Verkehrsmittel nutzen.
-                Außerdem hat er damit Zugang zu Routen, die den Detektiven verwährt bleibnen.
+                Außerdem hat er damit Zugang zu Routen, die den Detektiven verwehrt bleiben.
             </p>
             <p>
-                Ein Doppelzugticket ermöglicht Mister X in einer Runde zwei aufeinanderfolgende Bewegungen durchführen.
+                Ein Doppelzugticket ermöglicht Mister X, in einer Runde zwei aufeinanderfolgende Bewegungen durchzuführen.
             </p>
 
             <h2>Mister X</h2>
