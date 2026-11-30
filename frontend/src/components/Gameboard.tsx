@@ -339,7 +339,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
                     )
             }
             {
-                // Show legend of last known Mister X positon
+                // Show legend of last known Mister X position
                 <g>
                     <circle
                         className="DefaultCursor"

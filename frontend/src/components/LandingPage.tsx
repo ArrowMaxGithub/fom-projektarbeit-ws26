@@ -30,12 +30,12 @@ export default function LandingPage({ active, playerName, handleNameChange, hand
 
                 <h1>Willkommen bei<br />GeoCatcher.</h1>
 
-                <h3>Eine Vorfolgungsjagt in deiner Stadt!</h3>
+                <h3>Eine Vorfolgungsjagd in deiner Stadt!</h3>
 
                 <p>
-                    Erstelle deine eigene Karte oder wähle eine unter den bereits Erstellten.
+                    Erstelle deine eigene Karte oder wähle eine unter den bereits erstellten Karten.
                     Schlüpfe in die Rolle eines Detektivs oder entkomme als Mister X deinen Verfolgern.
-                    Plane deine Spielzügeund und trickse deine Gegner aus.
+                    Plane deine Spielzüge und trickse deine Gegner aus.
                 </p>
             </div>
 
