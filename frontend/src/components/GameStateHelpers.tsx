@@ -282,3 +282,22 @@ export function isOverlappingConnection(gamestate: GameState, conn: Connection):
 
     return [];
 }
+
+export function isCrossingConnection(gamestate: GameState, conn: Connection): number[] {
+    const nodes = conn.via;
+    const from = conn.from_node_id;
+    const to = conn.to_node_id;
+    const vehicle = conn.vehicle_id;
+
+    for (let c of gamestate.connections.filter(c => c.vehicle_id === vehicle && c !== conn)) {
+        const other_nodes = c.via;
+
+        for (let n of nodes) {
+            if (other_nodes.includes(n)) {
+                return [from, to, n];
+            }
+        }
+    };
+
+    return [];
+}
