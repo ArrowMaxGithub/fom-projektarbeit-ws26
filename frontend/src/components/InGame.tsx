@@ -8,14 +8,16 @@ import TicketButton from './TicketButton.tsx';
 import LobbyInfos from './LobbyInfos.tsx';
 import MisterXHistory from './MisterXHistory.tsx';
 import Chat from './Chat.tsx';
+import { type PopupSetter } from './PopupList.tsx';
 
 type InGameProps = {
     active: boolean,
     socket: Socket,
     playerName: string,
-    setAccountBarHeader: (value: string) => void,
     gameId: number | null,
     playerId: number | null,
+    setAccountBarHeader: (value: string) => void,
+    setPopupList: PopupSetter,
 }
 
 export default function InGame({ active, socket, playerName, setAccountBarHeader, playerId }: InGameProps) {

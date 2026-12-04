@@ -3,17 +3,19 @@ import { io } from 'socket.io-client';
 import './App.css'
 import Lobby from './components/Lobby.tsx'
 import type { GameInfo } from './interfaces.ts';
-import Chat from './components/Chat.tsx'
 import InGame from './components/InGame.tsx'
 import LandingPage from './components/LandingPage.tsx';
 import AccountBarIcon from './assets/icon_search.svg?react'
 import { getPlayerColor } from './components/PlayerColors.tsx';
 import Editor from './components/Editor.tsx';
+import PopupList from './components/PopupList.tsx';
+import type { PopupMessageDate } from './components/PopupMessage.tsx';
 
 export const socket = io(undefined, { autoConnect: false }); // Infer URL from window.location
 
 function App() {
   // React states which are affected by UI event handlers
+  const [popupList, setPopupList] = useState<PopupMessageDate[]>([]);
   const [isConnected, setIsConnected] = useState(socket.connected);
   const [playerName, setPlayerName] = useState<string>("Matthias");
   const [userId, setUserId] = useState<number | null>(null);
@@ -170,13 +172,15 @@ function App() {
       playerName={playerName}
       rooms={rooms}
       handleRoomJoin={handleRoomJoin}
-      handleSwitchToEditor={handleSwitchToEditor} />
+      handleSwitchToEditor={handleSwitchToEditor}
+      setPopupList={setPopupList} />
 
     {/*Map Editor mit eigenem Chat*/}
     <Editor
       active={isLoggedIn && current_room === null && isEditor}
       socket={socket}
-      playerName={playerName} />
+      playerName={playerName}
+      setPopupList={setPopupList} />
 
     {/*Raum mit eigenem Chat*/}
     <InGame
@@ -186,7 +190,10 @@ function App() {
       setAccountBarHeader={setAccountBarHeader}
       gameId={current_room}
       playerId={playerId}
+      setPopupList={setPopupList}
     />
+
+    <PopupList popupList={popupList} setPopupList={setPopupList}></PopupList>
 
   </div>
 }
