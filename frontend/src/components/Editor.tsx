@@ -1,7 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import type { Connection, ExportedMap, GameState, MapNode, Ticket } from "../interfaces";
 import EditorGameboard, { defaultEditorGameState } from "./EditorGameboard";
-import { getNextConnectionId, getNextNodeId, getNode, getVehicleByName, isOverlappingConnection, repopulateIds } from "./GameStateHelpers";
+import { getNextConnectionId, getNextNodeId, getNode, getVehicleByName, isCrossingConnection, isOverlappingConnection, repopulateIds } from "./GameStateHelpers";
 import { EditorTools } from "./EditorTools";
 import EditorFilters from "./EditorFilters";
 import Chat from "./Chat";
@@ -21,7 +21,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     const [connContextMenu, setConnContextMenu] = useState<number | null>(null);
     const [activeConn, setActiveConn] = useState<Connection | null>(null);
     const [nodeToMove, setNodeToMove] = useState<number | null>(null);
-    const [overlapConn, setoOverlapConn] = useState<number[]>([]);
+    const [errorConn, setoErrorConn] = useState<[number[], string] | null>(null);
     const [mapName, setmapName] = useState<string>("");
 
     useEffect(() => {
@@ -56,21 +56,38 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
             const nodes = selectedNodes;
             const conn = prev ?? startNewConnection(nodes);
 
-            // Check existing connections for any overlap, including vias => if already used for this vehicle: remove overlap from selected nodes with error
+            // Check existing connections for any overlap or crossings, including vias => if already used for this vehicle: remove overlap from selected nodes with error
             for (let i = 0; i <= nodes.length - 1; i++) {
                 const vehicle = prev?.vehicle_id;
                 const overlap = isOverlappingConnection(gamestate, conn);
+                const crossing = isCrossingConnection(gamestate, conn);
+
                 if (overlap.length !== 0) {
                     console.error(`Connection from ${overlap[0]} to ${overlap[1]} already used for vehicle ${vehicle}`);
                     const overlap_0 = getNode(gamestate, overlap[0])!;
                     const overlap_1 = getNode(gamestate, overlap[1])!;
                     const x = overlap_0.position_x + (overlap_1.position_x - overlap_0.position_x) / 2;
                     const y = overlap_0.position_y + (overlap_1.position_y - overlap_0.position_y) / 2;
-                    setoOverlapConn([x, y]);
+                    setoErrorConn([[x, y], "Duplikat"]);
                     setSelectedNodes(prev_nodes => {
                         const new_nodes = prev_nodes.filter(n => n !== overlap[1]);
-                        conn.to_node_id = new_nodes[0];
-                        conn.from_node_id = new_nodes.at(-1) ?? new_nodes[0];
+                        conn.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
+                        return new_nodes;
+                    });
+
+                    return conn;
+                }
+
+                if (crossing.length !== 0) {
+                    console.error(`Connection from ${crossing[0]} to ${crossing[1]} with vehicle ${vehicle} is crossing other connections at ${crossing[2]}`);
+                    const cross = getNode(gamestate, crossing[2])!;
+                    const x = cross.position_x;
+                    const y = cross.position_y;
+                    setoErrorConn([[x, y], "Kreuzung benötigt Umsteigepunkt"]);
+                    setSelectedNodes(prev_nodes => {
+                        const new_nodes = prev_nodes.filter(n => n !== crossing[1]);
+                        conn.via = conn.via.filter(v => v !== crossing[2]);
+                        conn.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
                         return new_nodes;
                     });
 
@@ -214,7 +231,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         setActiveConn(null);
         setConnContextMenu(null);
         setSelectedNodes([]);
-        setoOverlapConn([]);
+        setoErrorConn(null);
         setGameState(prev => {
             return {
                 ...prev
@@ -228,7 +245,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         setActiveConn(null);
         setConnContextMenu(null);
         setSelectedNodes([]);
-        setoOverlapConn([]);
+        setoErrorConn(null);
         setGameState(prev => {
             const index = prev.connections.indexOf(activeConn);
             delete prev.connections[index];
@@ -269,7 +286,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
             }
             return nodes;
         });
-        setoOverlapConn([]);
+        setoErrorConn(null);
     }
 
     function handleSelectTool(e: MouseEvent, tool: string) {
@@ -278,7 +295,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         setSelectedNodes([]);
         setNodeToMove(null);
         setActiveConnPalette("Taxi");
-        setoOverlapConn([]);
+        setoErrorConn(null);
 
         if (activeConn) {
             activeConn.vehicle_id = getVehicleByName(gamestate, "Taxi")?.vehicle_id!;
@@ -314,7 +331,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         setNodeToMove(null);
         setActiveTool(null);
         setActiveConnPalette("Taxi");
-        setoOverlapConn([]);
+        setoErrorConn(null);
         setActiveConn(null);
     }
 
@@ -322,9 +339,9 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         const exported_map: ExportedMap = {
             name: mapName,
             dimensions: [1000, 1000],
-            nodes: gamestate.nodes,
-            connections: gamestate.connections,
-            vehicles: gamestate.vehicles,
+            nodes: gamestate.nodes.filter(n => n),
+            connections: gamestate.connections.filter(c => c),
+            vehicles: gamestate.vehicles.filter(v => v),
         };
         socket.emit("export_map", exported_map, (result: any) => {
             if (result !== undefined) {
@@ -339,7 +356,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
 
     return <div className="Editor">
         <div className="MainPanel">
-            <EditorGameboard gamestate={gamestate} selectedTicket={selectedTicket} selectedNodes={selectedNodes} onClickNode={handleNodeClick} onClickMap={handleMapClick} onAcceptConnection={handleAcceptConnection} onDeleteConnection={handleDeleteConnection} connContextmenu={connContextMenu} nodeToMove={nodeToMove} overlapConn={overlapConn}></EditorGameboard>
+            <EditorGameboard gamestate={gamestate} selectedTicket={selectedTicket} selectedNodes={selectedNodes} onClickNode={handleNodeClick} onClickMap={handleMapClick} onAcceptConnection={handleAcceptConnection} onDeleteConnection={handleDeleteConnection} connContextmenu={connContextMenu} nodeToMove={nodeToMove} errorConn={errorConn}></EditorGameboard>
         </div>
         <div className="SidePanel">
             <div className="SidePanelTop">
