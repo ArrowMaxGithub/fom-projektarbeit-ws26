@@ -3,9 +3,9 @@
 CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
-<dbmodel pgmodeler-ver="1.2.3" use-changelog="false" max-obj-count="20"
+<dbmodel pgmodeler-ver="1.2.3" use-changelog="false" max-obj-count="21"
 	 gen-disabled-objs-code="false" show-sys-schemas-rects="true"
-	 last-position="0,-42" last-zoom="1.05" scene-rect="-20,-40,2111.85,1162.92"
+	 last-position="105,-21" last-zoom="1.05" scene-rect="-20,-20,1616.45,1114.72"
 	 default-schema="public" default-owner="postgres"
 	 layers="Default layer"
 	 active-layers="0"
@@ -270,12 +270,12 @@ OR
 		<object name="partie_fk" index="1"/>
 	</customidxs></table>
 
-<table name="karte" layers="0" collapse-mode="1" max-obj-count="6" z-value="0">
+<table name="karte" layers="0" collapse-mode="1" max-obj-count="7" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<tag name="karte_und_verkehrsnetz"/>
 	<position x="680" y="0"/>
-	<column name="id" not-null="true"
+	<column name="id"
 	 identity-type="ALWAYS">
 		<type name="integer" length="0"/>
 	</column>
@@ -291,9 +291,6 @@ OR
 	<column name="hoehe" not-null="true">
 		<type name="real" length="0"/>
 	</column>
-	<constraint name="karte_pk" type="pk-constr" table="public.karte">
-		<columns names="id" ref-type="src-columns"/>
-	</constraint>
 	<constraint name="unq_karte_name_und_version" type="uq-constr" table="public.karte">
 		<columns names="name,version" ref-type="src-columns"/>
 	</constraint>
@@ -303,13 +300,16 @@ OR
 	<constraint name="chk_karte_breite_und_hoehe" type="ck-constr" table="public.karte">
 			<expression> <![CDATA[breite > 0 AND hoehe > 0]]> </expression>
 	</constraint>
+	<constraint name="karte_pk" type="pk-constr" table="public.karte">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
 </table>
 
 <table name="knoten" layers="0" collapse-mode="1" max-obj-count="6" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<tag name="karte_und_verkehrsnetz"/>
-	<position x="1340" y="0"/>
+	<position x="1320" y="240"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="integer" length="0"/>
@@ -359,7 +359,7 @@ OR
 	<schema name="public"/>
 	<role name="postgres"/>
 	<tag name="karte_und_verkehrsnetz"/>
-	<position x="1340" y="960"/>
+	<position x="1360" y="960"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="integer" length="0"/>
@@ -379,7 +379,7 @@ OR
 	<schema name="public"/>
 	<role name="postgres"/>
 	<tag name="karte_und_verkehrsnetz"/>
-	<position x="1280" y="460"/>
+	<position x="1280" y="580"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="integer" length="0"/>
@@ -757,5 +757,36 @@ OR
 <constraint name="unq_teilnehmer_feste_reihenfolge_pro_partie" type="uq-constr" table="public.teilnehmer">
 	<columns names="id_partie,reihenfolge" ref-type="src-columns"/>
 </constraint>
+
+<table name="hintergrund" layers="0" collapse-mode="2" max-obj-count="2" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<tag name="karte_und_verkehrsnetz"/>
+	<position x="1300" y="20"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="data" not-null="true">
+		<type name="bytea" length="0"/>
+	</column>
+	<constraint name="hintergrund_pk" type="pk-constr" table="public.hintergrund">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<relationship name="hintergrund_has_many_karte" type="rel1n" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 fk-idx-pattern="{st}_idx"
+	 custom-color="#fbadc0"
+	 src-table="public.hintergrund"
+	 dst-table="public.karte"
+	 src-required="false" dst-required="false">
+	<label ref-type="name-label">
+		<position x="49.1068" y="-17.3245"/>
+	</label>
+</relationship>
 
 </dbmodel>
