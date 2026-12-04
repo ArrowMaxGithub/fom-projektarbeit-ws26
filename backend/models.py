@@ -56,6 +56,7 @@ class GameInfo(BaseModel):
     players: int | None  # None for Phase.Ended
     max_players: int
 
+
 class MapNode(BaseModel):
     node_id: int
     number: int
@@ -303,6 +304,8 @@ class ExportedMap(BaseModel):
     nodes: list[MapNode]
     connections: list[Connection]
     vehicles: list[Vehicle]
+    background: bytes | None
+
 
 class RoomSettings(BaseModel):
     player_id: int
