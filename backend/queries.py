@@ -91,6 +91,7 @@ class RoomJoinQuery(Query):
         self.player_name = None
         self.player_id = None
         self.gamestate = None
+        self.background = None
         self.is_mister_x = False
         self.is_start_new_round = False
 
@@ -119,6 +120,7 @@ class RoomJoinQuery(Query):
                 """
             ).fetchone()
             self.gamestate = get_gamestate(cursor, room_id)
+            self.background = get_background(cursor, room_id)
             self.player_id = row[0] if row else None
             if self.player_id is not None:
                 player = self.gamestate.get_player(self.player_id)
@@ -163,6 +165,9 @@ class RoomJoinQuery(Query):
             data=self.gamestate.masked(self.is_start_new_round),
             skip_sid=self.sid if self.is_mister_x else None,
         )
+
+        if self.background:
+            await sio.emit(event="load_background", to=self.sid, data=self.background)
 
         return self.player_id
 
@@ -782,18 +787,39 @@ class ExportMapQuery:
 
             row = cursor.execute(
                 t"""
-                SELECT COALESCE(MAX(version), 1) 
+                SELECT COALESCE(MAX(version), 1)
                 FROM karte
                 WHERE name = {exportmap.name};
                 """
             ).fetchone()
-            version = row[0] if row else None
-            self.map_version = version + 1 if version else 1
+            current_version = row[0] if row else None
+            self.map_version = current_version + 1 if current_version else 1
+
+            background_id = None
+            if current_version:
+                row = cursor.execute(
+                    t"""
+                    SELECT id_hintergrund
+                    FROM karte
+                    WHERE name = {exportmap.name} AND version = {current_version};
+                    """
+                ).fetchone()
+                background_id = row[0] if row else None
+
+            if exportmap.background:
+                row = cursor.execute(
+                    t"""
+                    INSERT INTO hintergrund(data) 
+                    VALUES ({exportmap.background})
+                    RETURNING id;
+                    """
+                ).fetchone()
+                background_id = row[0] if row else None
 
             row = cursor.execute(
                 t"""
-                INSERT INTO karte(name, version, breite, hoehe) 
-                VALUES ({exportmap.name}, {self.map_version}, {exportmap.dimensions[0]}, {exportmap.dimensions[1]})
+                INSERT INTO karte(name, version, breite, hoehe, id_hintergrund) 
+                VALUES ({exportmap.name}, {self.map_version}, {exportmap.dimensions[0]}, {exportmap.dimensions[1]}, {background_id})
                 RETURNING id;
                 """
             ).fetchone()
@@ -872,6 +898,7 @@ class ImportMapQuery:
             nodes = get_map_nodes(cursor, self.map_id)
             connections = get_map_connections(cursor, self.map_id)
             vehicles = get_map_vehicles(cursor, self.map_id)
+            background = get_background(cursor, self.map_id)
 
             self.map = ExportedMap(
                 name=map_name,
@@ -879,6 +906,7 @@ class ImportMapQuery:
                 nodes=nodes,
                 connections=connections,
                 vehicles=vehicles,
+                background=background,
             )
 
     async def fullfill(self, sio: FastAPISocketIO):

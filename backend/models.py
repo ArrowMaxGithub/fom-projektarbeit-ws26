@@ -302,3 +302,4 @@ class ExportedMap(BaseModel):
     nodes: list[MapNode]
     connections: list[Connection]
     vehicles: list[Vehicle]
+    background: bytes | None

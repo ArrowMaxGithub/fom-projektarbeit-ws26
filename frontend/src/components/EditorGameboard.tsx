@@ -39,7 +39,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
 
     const nodeSize = 80;
     const view = 1200;
-    const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString(); bgImageBase64
+    const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString();
 
     useEffect(() => {
         setCenter([500, 500]);
@@ -106,7 +106,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             onMouseUp={(_e) => setIsDragging(false)}
             onMouseMove={handleMouseMouse}
             onMouseLeave={(_e) => setIsDragging(false)}>
-            <image x={0} y={0} width={gamestate.info.map_dimensions[0]} height={gamestate.info.map_dimensions[1]} preserveAspectRatio={"xMidYMid slice"} href={`data:image/png;base64,${bgImageBase64}`}></image>
+            <image visibility={bgImageBase64 === null ? "hidden" : ""} x={0} y={0} width={gamestate.info.map_dimensions[0]} height={gamestate.info.map_dimensions[1]} preserveAspectRatio={"xMidYMid slice"} href={`${bgImageBase64}`}></image>
             {
                 // Draw connections with nudged colored lines
 

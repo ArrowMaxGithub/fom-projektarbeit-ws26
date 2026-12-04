@@ -42,6 +42,7 @@ export interface ExportedMap {
   nodes: Nodes;
   connections: Connections;
   vehicles: Vehicles;
+  background: string | null;
 }
 export interface MapNode {
   node_id: number;
@@ -122,6 +123,7 @@ export namespace Root {
   export interface ServerToClientEvents {
     "gamestate": (...args: [...[GameState], ack?: (...args: unknown[]) => void]) => void;
     "import_map": (...args: [...[ExportedMap], ack?: (...args: unknown[]) => void]) => void;
+    "load_background": (...args: [...[string], ack?: (...args: unknown[]) => void]) => void;
     "lobby": (...args: [...[RootLobbyPayloadArgument1], ack?: (...args: unknown[]) => void]) => void;
   }
 }
