@@ -1,7 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import type { Connection, ExportedMap, GameState, MapNode, Ticket } from "../interfaces";
 import EditorGameboard, { defaultEditorGameState } from "./EditorGameboard";
-import { getNextConnectionId, getNextNodeId, getNode, getVehicleByName, isCrossingConnection, isOverlappingConnection, repopulateIds } from "./GameStateHelpers";
+import { getNextConnectionId, getNextNodeId, getNextNodeNumber, getNode, getVehicleByName, isCrossingConnection, isOverlappingConnection, repopulateIds } from "./GameStateHelpers";
 import { EditorTools } from "./EditorTools";
 import EditorFilters from "./EditorFilters";
 import Chat from "./Chat";
@@ -23,6 +23,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     const [nodeToMove, setNodeToMove] = useState<number | null>(null);
     const [errorConn, setoErrorConn] = useState<[number[], string] | null>(null);
     const [mapName, setmapName] = useState<string>("");
+    const [resetView, setResetView] = useState<boolean>(false);
 
     useEffect(() => {
         function onImport(map: ExportedMap) {
@@ -35,6 +36,10 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
 
                 const new_gamestate = {
                     ...prev,
+                    info: {
+                        ...prev.info,
+                        map_dimensions: map.dimensions,
+                    },
                     connections: map.connections,
                     nodes: map.nodes,
                 }
@@ -149,11 +154,16 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     }
 
     function handleAddNode(x: number, y: number) {
+        if (x < 0 || y < 0 || x > gamestate.info.map_dimensions[0] || y > gamestate.info.map_dimensions[1]) {
+            return;
+        }
+
         setGameState((prev) => {
             const node_id = getNextNodeId(gamestate);
+            const number = getNextNodeNumber(gamestate);
             const node: MapNode = {
                 node_id,
-                number: node_id,
+                number,
                 position_x: x,
                 position_y: y
             }
@@ -333,6 +343,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         setActiveConnPalette("Taxi");
         setoErrorConn(null);
         setActiveConn(null);
+        setResetView((prev) => !prev);
     }
 
     function handleExportMap() {
@@ -354,9 +365,33 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         socket.emit("import_map", mapName);
     }
 
+    function handleWidthChange(width: number) {
+        setGameState((prev) => {
+            return {
+                ...prev,
+                info: {
+                    ...prev.info,
+                    map_dimensions: [width, prev.info.map_dimensions[1]]
+                }
+            }
+        })
+    }
+
+    function handleHeightChange(height: number) {
+        setGameState((prev) => {
+            return {
+                ...prev,
+                info: {
+                    ...prev.info,
+                    map_dimensions: [prev.info.map_dimensions[0], height]
+                }
+            }
+        })
+    }
+
     return <div className="Editor">
         <div className="MainPanel">
-            <EditorGameboard gamestate={gamestate} selectedTicket={selectedTicket} selectedNodes={selectedNodes} onClickNode={handleNodeClick} onClickMap={handleMapClick} onAcceptConnection={handleAcceptConnection} onDeleteConnection={handleDeleteConnection} connContextmenu={connContextMenu} nodeToMove={nodeToMove} errorConn={errorConn}></EditorGameboard>
+            <EditorGameboard gamestate={gamestate} selectedTicket={selectedTicket} selectedNodes={selectedNodes} onClickNode={handleNodeClick} onClickMap={handleMapClick} onAcceptConnection={handleAcceptConnection} onDeleteConnection={handleDeleteConnection} connContextmenu={connContextMenu} nodeToMove={nodeToMove} errorConn={errorConn} resetView={resetView}></EditorGameboard>
         </div>
         <div className="SidePanel">
             <div className="SidePanelTop">
@@ -371,6 +406,14 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
                             }
                             placeholder=""
                         />
+                    </form>
+                    <form>
+                        <label htmlFor="MapWidth">Kartenbreite: </label>
+                        <input id="MapWidth" type="number" onChange={(e) => handleWidthChange(e.target.valueAsNumber)} value={gamestate.info.map_dimensions[0]} />
+                    </form>
+                    <form>
+                        <label htmlFor="MapHeight">Kartenhöhe: </label>
+                        <input id="MapHeight" type="number" onChange={(e) => handleHeightChange(e.target.valueAsNumber)} value={gamestate.info.map_dimensions[1]} />
                     </form>
                     <button onClick={() => confirm(`Soll die Karte ${mapName} importiert werden?`) ? handleImportMap() : null}>Karte importieren</button>
                     <button onClick={() => confirm(`Soll die Karte ${mapName} zurückgesetzt werden?`) ? handleResetEditor() : null}>Karte zurücksetzen</button>

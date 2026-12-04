@@ -153,6 +153,12 @@ export function getNextNodeId(gamestate: GameState): number {
     return next + 1;
 }
 
+export function getNextNodeNumber(gamestate: GameState): number {
+    let next = 0;
+    gamestate.nodes.forEach(n => next = Math.max(next, n.number));
+    return next + 1;
+}
+
 export function getConnection(gamestate: GameState | null, conn_id: number | null): Connection | undefined {
     return gamestate?.connections.find(conn => conn.connection_id === conn_id)
 }
