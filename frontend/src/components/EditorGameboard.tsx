@@ -45,11 +45,14 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
     const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString();
 
     useEffect(() => {
+<<<<<<< HEAD
         setCenter([gamestate.info.map_dimensions[0] / 2, gamestate.info.map_dimensions[1] / 2]);
         setZoom(1.0);
     }, [resetView])
 
     useEffect(() => {
+=======
+>>>>>>> 8ebaea2 (Fix duplicate check | Fix disappearing connections)
         const perspective = getPlayerPerspective(gamestate, 1);
         const new_node_states = getNodeStates(perspective, gamestate, selectedTicket);
         setNodeStates(new_node_states);
@@ -83,6 +86,14 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             }
         }
     }, [nodeStates, connToAdd, connToRemove])
+
+    useEffect(() => {
+        setMappedConnections(mapConnections(gamestate, selectedTicket));
+        setMappedNodes(mapNodes(gamestate, editorPlayer.player_id, nodeStates, selectedNodes));
+        setMappedPlayers(mapPlayers(gamestate, nodeSize));
+        setMappedVehicles(mapVehicles(gamestate));
+
+    }, [nodeStates])
 
     useEffect(() => {
         const handleWheel = (e: WheelEvent) => {

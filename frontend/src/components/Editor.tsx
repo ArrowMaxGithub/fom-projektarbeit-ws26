@@ -97,10 +97,30 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
         });
     }, [selectedNodes])
 
+<<<<<<< HEAD
     useEffect(() => {
         setActiveConn(prev => {
             if (!prev) return null;
             const nodes = [prev.from_node_id, ...prev.via, prev.to_node_id];
+=======
+            // Check existing connections for any overlap, including vias => if already used for this vehicle: remove overlap from selected nodes with error
+            for (let i = 0; i <= nodes.length - 1; i++) {
+                const vehicle = prev?.vehicle_id;
+                const overlap = isOverlappingConnection(gamestate, conn);
+                if (overlap.length !== 0) {
+                    console.error(`Connection from ${overlap[0]} to ${overlap[1]} already used for vehicle ${vehicle}`);
+                    const overlap_0 = getNode(gamestate, overlap[0])!;
+                    const overlap_1 = getNode(gamestate, overlap[1])!;
+                    const x = overlap_0.position_x + (overlap_1.position_x - overlap_0.position_x) / 2;
+                    const y = overlap_0.position_y + (overlap_1.position_y - overlap_0.position_y) / 2;
+                    setoOverlapConn([x, y]);
+                    setSelectedNodes(prev_nodes => {
+                        const new_nodes = prev_nodes.filter(n => n !== overlap[1]);
+                        conn.to_node_id = new_nodes[0];
+                        conn.from_node_id = new_nodes.at(-1) ?? new_nodes[0];
+                        return new_nodes;
+                    });
+>>>>>>> 8ebaea2 (Fix duplicate check | Fix disappearing connections)
 
             // Check existing connections for any overlap or crossings, including vias => if already used for this vehicle: remove overlap from selected nodes with error
             if (activeTool === "add_conn") {
@@ -171,11 +191,24 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
     }, [activeConn, gamestate])
 
     useEffect(() => {
+<<<<<<< HEAD
         if (activeTool === "add_conn") {
             setConnToAdd(activeConn);
         } else if (activeTool === "remove_conn") {
             setConnToRemove(activeConn);
         }
+=======
+        setGameState(prev => {
+            if (!activeConn) return prev;
+            if (activeConn.from_node_id !== -1 && activeConn.to_node_id !== -1) {
+                prev.connections[activeConn.connection_id] = activeConn;
+            }
+
+            return {
+                ...prev,
+            }
+        })
+>>>>>>> 8ebaea2 (Fix duplicate check | Fix disappearing connections)
     }, [activeConn])
 
     if (!active) {
@@ -337,7 +370,11 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
         setActiveConn(null);
         setConnContextMenu(null);
         setSelectedNodes([]);
+<<<<<<< HEAD
         setoErrorConn(null);
+=======
+        setoOverlapConn([]);
+>>>>>>> 8ebaea2 (Fix duplicate check | Fix disappearing connections)
         setGameState(prev => {
             if (activeTool === "add_conn") {
                 prev.connections[activeConn.connection_id] = activeConn;
@@ -356,7 +393,11 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
         setActiveConn(null);
         setConnContextMenu(null);
         setSelectedNodes([]);
+<<<<<<< HEAD
         setoErrorConn(null);
+=======
+        setoOverlapConn([]);
+>>>>>>> 8ebaea2 (Fix duplicate check | Fix disappearing connections)
         setGameState(prev => {
             return {
                 ...prev
@@ -477,12 +518,17 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
         setNodeToMove(null);
         setActiveTool(null);
         setActiveConnPalette("Taxi");
+<<<<<<< HEAD
         setoErrorConn(null);
         setActiveConn(null);
         setResetView((prev) => !prev);
         setBgImageBase64(null);
         setConnToAdd(null);
         setConnToRemove(null);
+=======
+        setoOverlapConn([]);
+        setActiveConn(null);
+>>>>>>> 8ebaea2 (Fix duplicate check | Fix disappearing connections)
     }
 
     function handleExportMap() {
