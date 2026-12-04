@@ -36,7 +36,6 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
         if (!playerId || !gamestate) {
             return;
         }
-        console.log("Updating node states");
         const perspective = getPlayerPerspective(gamestate, playerId);
         const new_node_states = getNodeStates(perspective, gamestate, selectedTicket);
         setNodeStates(new_node_states);

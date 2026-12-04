@@ -157,7 +157,6 @@ export interface NodeData {
 }
 
 export function mapNodes(gamestate: GameState | null, playerId: number | null, nodeStates: NodeState[], selectedNodes: number[]): NodeData[] {
-    console.log("mapping nodes");
     return gamestate?.nodes.map((node, index) => {
         const perspective = getPlayerPerspective(gamestate, playerId);
         const active_player = getActivePlayer(gamestate);

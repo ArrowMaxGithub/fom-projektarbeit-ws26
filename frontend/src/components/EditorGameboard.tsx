@@ -40,22 +40,19 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
     const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString();
 
     useEffect(() => {
-        setMappedConnections(mapConnections(gamestate, selectedTicket));
-        console.log(mappedConnections);
-
-        setMappedNodes(mapNodes(gamestate, editorPlayer.player_id, nodeStates, selectedNodes));
-        setMappedPlayers(mapPlayers(gamestate, nodeSize));
-        setMappedVehicles(mapVehicles(gamestate));
-        console.log("Update");
-
-    }, [gamestate, selectedTicket])
-
-    useEffect(() => {
         const perspective = getPlayerPerspective(gamestate, 1);
         const new_node_states = getNodeStates(perspective, gamestate, selectedTicket);
         setNodeStates(new_node_states);
 
     }, [gamestate, selectedTicket])
+
+    useEffect(() => {
+        setMappedConnections(mapConnections(gamestate, selectedTicket));
+        setMappedNodes(mapNodes(gamestate, editorPlayer.player_id, nodeStates, selectedNodes));
+        setMappedPlayers(mapPlayers(gamestate, nodeSize));
+        setMappedVehicles(mapVehicles(gamestate));
+
+    }, [nodeStates])
 
     useEffect(() => {
         const handleWheel = (e: WheelEvent) => {
