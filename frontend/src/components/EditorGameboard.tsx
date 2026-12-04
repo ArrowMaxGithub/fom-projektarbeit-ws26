@@ -17,13 +17,14 @@ type EditorGameboardProps = {
     connContextmenu: number | null,
     nodeToMove: number | null,
     errorConn: [number[], string] | null,
+    resetView: boolean,
     onClickNode: (node_id: number) => void,
     onClickMap: (mapX: number, mapY: number) => void,
     onAcceptConnection: () => void,
     onDeleteConnection: () => void,
 }
 
-export default function EditorGameboard({ gamestate, selectedTicket, selectedNodes, connContextmenu, nodeToMove, errorConn, onClickNode, onClickMap, onAcceptConnection, onDeleteConnection }: EditorGameboardProps) {
+export default function EditorGameboard({ gamestate, selectedTicket, selectedNodes, connContextmenu, nodeToMove, errorConn, resetView, onClickNode, onClickMap, onAcceptConnection, onDeleteConnection }: EditorGameboardProps) {
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
     const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -38,6 +39,11 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
     const nodeSize = 80;
     const view = 1200;
     const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString();
+
+    useEffect(() => {
+        setCenter([500, 500]);
+        setZoom(1.0);
+    }, [resetView])
 
     useEffect(() => {
         const perspective = getPlayerPerspective(gamestate, 1);
@@ -99,6 +105,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             onMouseUp={(_e) => setIsDragging(false)}
             onMouseMove={handleMouseMouse}
             onMouseLeave={(_e) => setIsDragging(false)}>
+            <image x={0} y={0} width={gamestate.info.map_dimensions[0]} height={gamestate.info.map_dimensions[1]} preserveAspectRatio={"none"} href='https://ms-aktuell.de/wp-content/uploads/2024/09/Screenshot-2024-09-11-155310.png'></image>
             {
                 // Draw connections with nudged colored lines
 
@@ -201,7 +208,7 @@ export function defaultEditorGameState(): GameState {
             creator_name: "",
             map_id: 0,
             map_name: "",
-            map_dimensions: [],
+            map_dimensions: [1000, 1000],
             status: "lobby",
             current_round: 1,
             current_phase: "mister_x",
