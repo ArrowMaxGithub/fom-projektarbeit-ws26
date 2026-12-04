@@ -18,13 +18,14 @@ type EditorGameboardProps = {
     nodeToMove: number | null,
     errorConn: [number[], string] | null,
     resetView: boolean,
+    bgImageBase64: string | null,
     onClickNode: (node_id: number) => void,
     onClickMap: (mapX: number, mapY: number) => void,
     onAcceptConnection: () => void,
     onDeleteConnection: () => void,
 }
 
-export default function EditorGameboard({ gamestate, selectedTicket, selectedNodes, connContextmenu, nodeToMove, errorConn, resetView, onClickNode, onClickMap, onAcceptConnection, onDeleteConnection }: EditorGameboardProps) {
+export default function EditorGameboard({ gamestate, selectedTicket, selectedNodes, connContextmenu, nodeToMove, errorConn, resetView, bgImageBase64, onClickNode, onClickMap, onAcceptConnection, onDeleteConnection }: EditorGameboardProps) {
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
     const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -38,7 +39,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
 
     const nodeSize = 80;
     const view = 1200;
-    const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString();
+    const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString(); bgImageBase64
 
     useEffect(() => {
         setCenter([500, 500]);
@@ -105,7 +106,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             onMouseUp={(_e) => setIsDragging(false)}
             onMouseMove={handleMouseMouse}
             onMouseLeave={(_e) => setIsDragging(false)}>
-            <image x={0} y={0} width={gamestate.info.map_dimensions[0]} height={gamestate.info.map_dimensions[1]} preserveAspectRatio={"none"} href='https://ms-aktuell.de/wp-content/uploads/2024/09/Screenshot-2024-09-11-155310.png'></image>
+            <image x={0} y={0} width={gamestate.info.map_dimensions[0]} height={gamestate.info.map_dimensions[1]} preserveAspectRatio={"xMidYMid slice"} href={`data:image/png;base64,${bgImageBase64}`}></image>
             {
                 // Draw connections with nudged colored lines
 

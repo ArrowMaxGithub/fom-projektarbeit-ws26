@@ -24,6 +24,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     const [errorConn, setoErrorConn] = useState<[number[], string] | null>(null);
     const [mapName, setmapName] = useState<string>("");
     const [resetView, setResetView] = useState<boolean>(false);
+    const [bgImageBase64, setBgImageBase64] = useState<string | null>(null);
 
     useEffect(() => {
         function onImport(map: ExportedMap) {
@@ -344,6 +345,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         setoErrorConn(null);
         setActiveConn(null);
         setResetView((prev) => !prev);
+        setBgImageBase64(null);
     }
 
     function handleExportMap() {
@@ -389,9 +391,29 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         })
     }
 
+    function handleBackgroundChange(files: FileList | null) {
+        if (!files) {
+            return;
+        }
+
+        const file = files[0];
+
+        if (!file.name.endsWith(".png")) {
+            console.error("Only PNG-background images are supported");
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const base64: string = e.target?.result as string;
+            setBgImageBase64(base64);
+        };
+        reader.readAsDataURL(file);
+    }
+
     return <div className="Editor">
         <div className="MainPanel">
-            <EditorGameboard gamestate={gamestate} selectedTicket={selectedTicket} selectedNodes={selectedNodes} onClickNode={handleNodeClick} onClickMap={handleMapClick} onAcceptConnection={handleAcceptConnection} onDeleteConnection={handleDeleteConnection} connContextmenu={connContextMenu} nodeToMove={nodeToMove} errorConn={errorConn} resetView={resetView}></EditorGameboard>
+            <EditorGameboard gamestate={gamestate} selectedTicket={selectedTicket} selectedNodes={selectedNodes} onClickNode={handleNodeClick} onClickMap={handleMapClick} onAcceptConnection={handleAcceptConnection} onDeleteConnection={handleDeleteConnection} connContextmenu={connContextMenu} nodeToMove={nodeToMove} errorConn={errorConn} resetView={resetView} bgImageBase64={bgImageBase64}></EditorGameboard>
         </div>
         <div className="SidePanel">
             <div className="SidePanelTop">
@@ -414,6 +436,10 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
                     <form>
                         <label htmlFor="MapHeight">Kartenhöhe: </label>
                         <input id="MapHeight" type="number" onChange={(e) => handleHeightChange(e.target.valueAsNumber)} value={gamestate.info.map_dimensions[1]} />
+                    </form>
+                    <form>
+                        <label htmlFor="MapBackground">Hintergrundbild: </label>
+                        <input id="MapBackground" type="file" onChange={(e) => handleBackgroundChange(e.target.files)} />
                     </form>
                     <button onClick={() => confirm(`Soll die Karte ${mapName} importiert werden?`) ? handleImportMap() : null}>Karte importieren</button>
                     <button onClick={() => confirm(`Soll die Karte ${mapName} zurückgesetzt werden?`) ? handleResetEditor() : null}>Karte zurücksetzen</button>
