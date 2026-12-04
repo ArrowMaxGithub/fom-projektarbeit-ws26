@@ -68,7 +68,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
                     const y = overlap_0.position_y + (overlap_1.position_y - overlap_0.position_y) / 2;
                     setoOverlapConn([x, y]);
                     setSelectedNodes(prev_nodes => {
-                        const new_nodes = prev_nodes.filter(n => n !== overlap[0] && n !== overlap[1]);
+                        const new_nodes = prev_nodes.filter(n => n !== overlap[1]);
                         conn.to_node_id = new_nodes[0];
                         conn.from_node_id = new_nodes.at(-1) ?? new_nodes[0];
                         return new_nodes;
@@ -95,9 +95,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     useEffect(() => {
         setGameState(prev => {
             if (!activeConn) return prev;
-            if (activeConn.from_node_id === -1 && activeConn.to_node_id === -1) {
-                prev.connections = prev.connections.filter(c => c.connection_id !== activeConn.connection_id);
-            } else {
+            if (activeConn.from_node_id !== -1 && activeConn.to_node_id !== -1) {
                 prev.connections[activeConn.connection_id] = activeConn;
             }
 
@@ -216,6 +214,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         setActiveConn(null);
         setConnContextMenu(null);
         setSelectedNodes([]);
+        setoOverlapConn([]);
         setGameState(prev => {
             return {
                 ...prev
@@ -229,6 +228,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         setActiveConn(null);
         setConnContextMenu(null);
         setSelectedNodes([]);
+        setoOverlapConn([]);
         setGameState(prev => {
             const index = prev.connections.indexOf(activeConn);
             delete prev.connections[index];
@@ -315,6 +315,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         setActiveTool(null);
         setActiveConnPalette("Taxi");
         setoOverlapConn([]);
+        setActiveConn(null);
     }
 
     function handleExportMap() {
