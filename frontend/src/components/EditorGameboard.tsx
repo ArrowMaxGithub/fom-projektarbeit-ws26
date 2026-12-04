@@ -16,14 +16,14 @@ type EditorGameboardProps = {
     selectedNodes: number[],
     connContextmenu: number | null,
     nodeToMove: number | null,
-    overlapConn: number[],
+    errorConn: [number[], string] | null,
     onClickNode: (node_id: number) => void,
     onClickMap: (mapX: number, mapY: number) => void,
     onAcceptConnection: () => void,
     onDeleteConnection: () => void,
 }
 
-export default function EditorGameboard({ gamestate, selectedTicket, selectedNodes, connContextmenu, nodeToMove, overlapConn, onClickNode, onClickMap, onAcceptConnection, onDeleteConnection }: EditorGameboardProps) {
+export default function EditorGameboard({ gamestate, selectedTicket, selectedNodes, connContextmenu, nodeToMove, errorConn, onClickNode, onClickMap, onAcceptConnection, onDeleteConnection }: EditorGameboardProps) {
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
     const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -117,9 +117,9 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
                 <ConnContextMenu node={getNode(gamestate, connContextmenu)!} onAccept={onAcceptConnection} onDelete={onDeleteConnection}></ConnContextMenu>
             }
             {
-                <svg visibility={overlapConn.length == 0 ? "hidden" : ""} x={overlapConn[0]} y={overlapConn[1]}>
+                <svg visibility={errorConn === null ? "hidden" : ""} x={errorConn?.at(0)?.at(0)} y={errorConn?.at(0)?.at(1)}>
                     <Error x={10} width={40} height={40}></Error>
-                    <text y={27} x={50} stroke='red' fill='red'>Duplikat</text>
+                    <text y={27} x={50} stroke='red' fill='red'>{errorConn?.at(1)}</text>
                 </svg>
             }
             {
