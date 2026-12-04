@@ -48,6 +48,8 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
                 console.log(new_gamestate);
                 return new_gamestate;
             });
+
+            setBgImageBase64(map.background);
         }
 
         socket.on('import_map', onImport);
@@ -349,12 +351,15 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     }
 
     function handleExportMap() {
+        console.log("client background export " + bgImageBase64?.slice(0, 40));
+
         const exported_map: ExportedMap = {
             name: mapName,
-            dimensions: [1000, 1000],
+            dimensions: [gamestate.info.map_dimensions[0], gamestate.info.map_dimensions[1]],
             nodes: gamestate.nodes.filter(n => n),
             connections: gamestate.connections.filter(c => c),
             vehicles: gamestate.vehicles.filter(v => v),
+            background: bgImageBase64,
         };
         socket.emit("export_map", exported_map, (result: any) => {
             if (result !== undefined) {

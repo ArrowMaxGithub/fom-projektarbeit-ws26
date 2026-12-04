@@ -61,6 +61,14 @@
         }
       }
     },
+    "op_load_background_send_root_a924d8e31999bf5f_channel": {
+      "address": "/",
+      "messages": {
+        "op_load_background_send_root_a924d8e31999bf5f_message": {
+          "$ref": "#/components/messages/op_load_background_send_root_a924d8e31999bf5f_message"
+        }
+      }
+    },
     "op_lobby_send_root_2d2ded8990480b7a_channel": {
       "address": "/",
       "messages": {
@@ -258,6 +266,21 @@
       "messages": [
         {
           "$ref": "#/channels/op_list_maps_receive_root_5f7937a98dd57e4c_channel/messages/op_list_maps_receive_root_5f7937a98dd57e4c_message"
+        }
+      ],
+      "x-pydantic-socketio": {
+        "ack": "unspecified"
+      }
+    },
+    "op_load_background_send_root_a924d8e31999bf5f": {
+      "summary": "Send load_background (/)",
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/op_load_background_send_root_a924d8e31999bf5f_channel"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/op_load_background_send_root_a924d8e31999bf5f_channel/messages/op_load_background_send_root_a924d8e31999bf5f_message"
         }
       ],
       "x-pydantic-socketio": {
@@ -576,6 +599,18 @@
                   },
                   "title": "Vehicles",
                   "type": "array"
+                },
+                "background": {
+                  "anyOf": [
+                    {
+                      "format": "binary",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Background"
                 }
               },
               "required": [
@@ -583,7 +618,8 @@
                 "dimensions",
                 "nodes",
                 "connections",
-                "vehicles"
+                "vehicles",
+                "background"
               ],
               "title": "ExportedMap",
               "type": "object"
@@ -747,6 +783,18 @@
                   },
                   "title": "Vehicles",
                   "type": "array"
+                },
+                "background": {
+                  "anyOf": [
+                    {
+                      "format": "binary",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Background"
                 }
               },
               "required": [
@@ -754,7 +802,8 @@
                 "dimensions",
                 "nodes",
                 "connections",
-                "vehicles"
+                "vehicles",
+                "background"
               ],
               "title": "ExportedMap",
               "type": "object"
@@ -774,6 +823,23 @@
           "prefixItems": [],
           "minItems": 0,
           "maxItems": 0
+        }
+      },
+      "op_load_background_send_root_a924d8e31999bf5f_message": {
+        "name": "load_background",
+        "x-pydantic-socketio": {
+          "event": "load_background"
+        },
+        "payload": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "format": "binary",
+              "type": "string"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 1
         }
       },
       "op_lobby_send_root_2d2ded8990480b7a_message": {

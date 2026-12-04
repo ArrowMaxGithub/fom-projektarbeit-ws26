@@ -4,6 +4,20 @@ from models import *
 from psycopg.cursor import Cursor
 
 
+def get_background(cursor: Cursor, map_id: int) -> bytes:
+    row = cursor.execute(
+        t"""
+            SELECT data 
+            FROM karte
+            JOIN hintergrund ON karte.id_hintergrund = hintergrund.id
+            WHERE karte.id = {map_id};
+        """
+    ).fetchone()
+
+    background = row[0] if row else None
+    return background
+
+
 def get_all_segements(
     connections: list[Connection],
 ) -> list[(int, int, int, bool, bool)]:

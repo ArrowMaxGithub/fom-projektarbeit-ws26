@@ -16,7 +16,10 @@ api = FastAPI(
     redoc_url="/api/redoc",
     openapi_url="/api/openapi.json",
 )
-sio = AsyncServer(async_mode="asgi")
+sio = AsyncServer(
+    async_mode="asgi",
+    max_http_buffer_size=8_000_000,
+)
 app = ASGIApp(sio, other_asgi_app=api)
 
 user = os.getenv("POSTGRES_LOCAL_USER")
@@ -197,6 +200,7 @@ async def reset_database(sid):
 sio.register_emit("lobby", list[GameInfo], namespace="/")
 sio.register_emit("gamestate", GameState, namespace="/")
 sio.register_emit("import_map", ExportedMap, namespace="/")
+sio.register_emit("load_background", bytes, namespace="/")
 
 # Auto-generate asyncapi.json on server start from pydantic-models.
 # Needs to be called at the end of the file after all Socket.IO events.
