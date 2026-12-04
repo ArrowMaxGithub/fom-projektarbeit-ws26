@@ -15,8 +15,8 @@ export default function LandingPage({ active, playerName, handleNameChange, hand
 
     return <div className="LandingPage">
 
-        <header className="LandingHeader">
-            <div className="LandingLogo">
+        <header className="AccountBar">
+            <div className="AccountBarLogo">
                 <Logo />
                 <span>GeoCatcher</span>
             </div>

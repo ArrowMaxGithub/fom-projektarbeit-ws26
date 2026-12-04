@@ -21,44 +21,23 @@ hr {
 .App {
   display: flex;
   flex-direction: column;
-  align-content: stretch;
-  justify-content: stretch;
+  align-items: stretch;
   padding: 15px;
   gap: 5px;
   height: calc(100vh - 30px);
 }
 
 .LandingPage {
-  width: 100%;
-  max-width: 1200px;
   display: flex;
+  flex: 1 1;
   flex-direction: column;
-
-  .LandingHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 0;
-  }
-
-  .LandingLogo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 2rem;
-    font-weight: bold;
-
-    svg {
-      width: 40px;
-      height: 40px;
-    }
-  }
+  align-items: stretch;
 
   .LandingHero {
     display: flex;
-    flex: 1;
-    align-items: center;
     gap: 50px;
+    max-width: 1200px;
+    margin: auto;
   }
 
   .LandingDescription {
@@ -77,7 +56,49 @@ hr {
 
     p {
       line-height: 1.5;
+      font-size: 1.5rem;
     }
+  }
+
+  .LandingPlay {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    h2 {
+      margin: 0;
+      color: white;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input {
+      padding: 12px;
+      font-size: 1rem;
+    }
+
+    button {
+      padding: 12px;
+      font-size: 1rem;
+      background-color: #646cff;
+      color: white;
+      font-weight: bold;
+    }
+  }
+
+  .LandingPreview {
+    aspect-ratio: 16 / 9;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #20222b;
+    border-radius: 10px;
   }
 }
 
@@ -425,37 +446,38 @@ hr {
   }
 }
 
-.Account {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-
-  button {
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-    cursor: pointer;
-  }
-}
-
 .AccountBar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-sizing: border-box;
   gap: 1rem;
 
   h1 {
     margin: 0;
   }
 
-  .AccountBarHeader {
+  button {
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+
+  .AccountBarLogo {
     display: flex;
     align-items: center;
     gap: 10px;
+    font-size: 2rem;
+    font-weight: bold;
+
+    svg {
+      width: 40px;
+      height: 40px;
+    }
   }
 
-  .AccountBarAction {
-    width: 50px;
-    height: 50px;
+  .Account {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
   }
 }
