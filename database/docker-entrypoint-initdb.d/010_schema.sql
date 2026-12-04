@@ -153,15 +153,26 @@ CREATE TABLE public.teilnehmer (
 );
 
 -- ---------
+-- Tabelle: hintergrund
+-- ---------
+
+CREATE TABLE public.hintergrund (
+	id integer NOT NULL GENERATED ALWAYS AS IDENTITY,
+    data bytea NOT NULL,
+	CONSTRAINT hintergrund_pk PRIMARY KEY (id)
+);
+
+-- ---------
 -- Tabelle: karte
 -- ---------
 
 CREATE TABLE public.karte (
-    id integer NOT NULL GENERATED ALWAYS AS IDENTITY ,
+    id integer NOT NULL GENERATED ALWAYS AS IDENTITY,
     name varchar NOT NULL,
     version integer NOT NULL DEFAULT 1,
     breite real NOT NULL,
     hoehe real NOT NULL,
+    id_hintergrund integer DEFAULT NULL,
 
     CONSTRAINT karte_pk PRIMARY KEY (id),
 
@@ -174,6 +185,14 @@ CREATE TABLE public.karte (
     CONSTRAINT chk_karte_breite_und_hoehe
         CHECK (breite > 0 AND hoehe > 0)
 );
+
+ALTER TABLE public.karte 
+    ADD CONSTRAINT hintergrund_fk 
+    FOREIGN KEY (id_hintergrund)
+    REFERENCES public.hintergrund (id) 
+    MATCH FULL
+    ON DELETE SET NULL 
+    ON UPDATE CASCADE;
 
 -- ---------
 -- Tabelle: knoten

@@ -140,15 +140,16 @@ ALTER TABLE public.teilnehmer OWNER TO postgres;
 -- object: public.karte | type: TABLE --
 -- DROP TABLE IF EXISTS public.karte CASCADE;
 CREATE TABLE public.karte (
-	id integer NOT NULL GENERATED ALWAYS AS IDENTITY ,
+	id integer GENERATED ALWAYS AS IDENTITY ,
 	name varchar NOT NULL,
 	version integer NOT NULL DEFAULT 1,
 	breite real NOT NULL,
 	hoehe real NOT NULL,
-	CONSTRAINT karte_pk PRIMARY KEY (id),
+	id_hintergrund integer,
 	CONSTRAINT unq_karte_name_und_version UNIQUE (name,version),
 	CONSTRAINT chk_karte_version CHECK (version > 0),
-	CONSTRAINT chk_karte_breite_und_hoehe CHECK (breite > 0 AND hoehe > 0)
+	CONSTRAINT chk_karte_breite_und_hoehe CHECK (breite > 0 AND hoehe > 0),
+	CONSTRAINT karte_pk PRIMARY KEY (id)
 );
 -- ddl-end --
 ALTER TABLE public.karte OWNER TO postgres;
@@ -401,6 +402,24 @@ USING btree
 -- object: unq_teilnehmer_feste_reihenfolge_pro_partie | type: CONSTRAINT --
 -- ALTER TABLE public.teilnehmer DROP CONSTRAINT IF EXISTS unq_teilnehmer_feste_reihenfolge_pro_partie CASCADE;
 ALTER TABLE public.teilnehmer ADD CONSTRAINT unq_teilnehmer_feste_reihenfolge_pro_partie UNIQUE (id_partie,reihenfolge);
+-- ddl-end --
+
+-- object: public.hintergrund | type: TABLE --
+-- DROP TABLE IF EXISTS public.hintergrund CASCADE;
+CREATE TABLE public.hintergrund (
+	id integer NOT NULL GENERATED ALWAYS AS IDENTITY ,
+	data bytea NOT NULL,
+	CONSTRAINT hintergrund_pk PRIMARY KEY (id)
+);
+-- ddl-end --
+ALTER TABLE public.hintergrund OWNER TO postgres;
+-- ddl-end --
+
+-- object: hintergrund_fk | type: CONSTRAINT --
+-- ALTER TABLE public.karte DROP CONSTRAINT IF EXISTS hintergrund_fk CASCADE;
+ALTER TABLE public.karte ADD CONSTRAINT hintergrund_fk FOREIGN KEY (id_hintergrund)
+REFERENCES public.hintergrund (id) MATCH FULL
+ON DELETE SET NULL ON UPDATE CASCADE;
 -- ddl-end --
 
 
