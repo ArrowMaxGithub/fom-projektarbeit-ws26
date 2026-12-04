@@ -33,22 +33,22 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
     const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString();
 
     useEffect(() => {
-        setMappedConnections(mapConnections(gamestate, selectedTicket));
-        setMappedNodes(mapNodes(gamestate, playerId, nodeStates, []));
-        setMappedPlayers(mapPlayers(gamestate, nodeSize));
-        setMappedVehicles(mapVehicles(gamestate));
-    }, [gamestate])
-
-    useEffect(() => {
         if (!playerId || !gamestate) {
             return;
         }
-
+        console.log("Updating node states");
         const perspective = getPlayerPerspective(gamestate, playerId);
         const new_node_states = getNodeStates(perspective, gamestate, selectedTicket);
         setNodeStates(new_node_states);
 
     }, [playerId, gamestate, selectedTicket])
+
+    useEffect(() => {
+        setMappedConnections(mapConnections(gamestate, selectedTicket));
+        setMappedNodes(mapNodes(gamestate, playerId, nodeStates, []));
+        setMappedPlayers(mapPlayers(gamestate, nodeSize));
+        setMappedVehicles(mapVehicles(gamestate));
+    }, [nodeStates])
 
     useEffect(() => {
         const handleWheel = (e: WheelEvent) => {
@@ -107,7 +107,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
             {
                 // Show legend of vehicles
                 mappedVehicles.map(({ id, name, color, rect_x, rect_y, text_x, text_y }, _index) =>
-                    <VehicleLegend id={id} name={name} color={color} rect_x={rect_x} rect_y={rect_y} text_x={text_x} text_y={text_y}></VehicleLegend>
+                    <VehicleLegend key={id} name={name} color={color} rect_x={rect_x} rect_y={rect_y} text_x={text_x} text_y={text_y}></VehicleLegend>
                 )
             }
             {

@@ -1,5 +1,4 @@
 export interface VehicleLegendProps {
-    id: number,
     name: string,
     color: string,
     rect_x: number,
@@ -8,8 +7,8 @@ export interface VehicleLegendProps {
     text_y: number,
 }
 
-export function VehicleLegend({ id, name, color, rect_x, rect_y, text_x, text_y }: VehicleLegendProps) {
-    return <g key={`VehicleLegend${id}`}>
+export function VehicleLegend({ name, color, rect_x, rect_y, text_x, text_y }: VehicleLegendProps) {
+    return <g>
         <rect
             className="DefaultCursor"
             fill={color}

@@ -79,6 +79,9 @@ function App() {
   }
 
   function handleLogout() {
+    setPlayerId(null);
+    setCurrentRoom(null);
+    setIsEditor(false);
     socket.emit('logout', userId);
     socket.disconnect();
   }
@@ -148,9 +151,9 @@ function App() {
     {/*Header mit Account-Anzeige nach Login*/}
     {isLoggedIn && (
       <div className="AccountBar">
-        <div className="AccountBarHeader">
-          <AccountBarIcon className="Clickable AccountBarAction" onClick={handleReturnToLobby}></AccountBarIcon>
-          <h1>{accountBarHeader}</h1>
+        <div className="AccountBarLogo">
+          <AccountBarIcon className="Clickable" onClick={handleReturnToLobby}></AccountBarIcon>
+          <span>{accountBarHeader}</span>
         </div>
         <div className="Account">
           <span>Logged in as: <span style={{ color: getPlayerColor(playerName) }}>{playerName}</span></span>
