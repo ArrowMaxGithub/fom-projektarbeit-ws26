@@ -5,11 +5,13 @@ import { getNextConnectionId, getNextNodeId, getNextNodeNumber, getNode, getVehi
 import { EditorTools } from "./EditorTools";
 import EditorFilters from "./EditorFilters";
 import Chat from "./Chat";
+import { type PopupSetter } from "./PopupList";
 
 type EditorProps = {
     active: boolean,
     socket: any,
     playerName: string,
+    setPopupList: PopupSetter,
 }
 
 export default function Editor({ active, socket, playerName }: EditorProps) {
