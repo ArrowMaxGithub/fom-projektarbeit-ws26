@@ -42,7 +42,7 @@ export function mapConnections(gamestate: GameState | null, selectedTicket: Tick
     // TODO: Set fixed slots per vehicle to get contiguous lines
     let dict: DictCount = {};
 
-    const filtered = gamestate?.connections.flatMap((conn, _index) => {
+    const filtered = gamestate?.connections.map(c => c).flatMap((conn, _index) => {
         const from_node = getNode(gamestate, conn.from_node_id);
         const to_node = getNode(gamestate, conn.to_node_id);
         const vehicle = getVehicle(gamestate, conn.vehicle_id);
@@ -121,7 +121,7 @@ export interface PlayerData {
 }
 
 export function mapPlayers(gamestate: GameState | null, nodeSize: number): PlayerData[] {
-    const filtered = gamestate?.players.map((player, _index) => {
+    const filtered = gamestate?.players.map(p => p).map((player, _index) => {
         const current_node = getNode(gamestate, player.current_node);
 
         if (!current_node || !player.turn_order || !player.role) {
@@ -157,7 +157,7 @@ export interface NodeData {
 }
 
 export function mapNodes(gamestate: GameState | null, playerId: number | null, nodeStates: NodeState[], selectedNodes: number[]): NodeData[] {
-    return gamestate?.nodes.map((node, index) => {
+    return gamestate?.nodes.map(n => n).map((node, index) => {
         const perspective = getPlayerPerspective(gamestate, playerId);
         const active_player = getActivePlayer(gamestate);
         const player = getPlayer(gamestate, perspective);
@@ -193,7 +193,7 @@ export interface VehicleData {
 }
 
 export function mapVehicles(gamestate: GameState | null): VehicleData[] {
-    return gamestate?.vehicles.map((vehicle, index) => {
+    return gamestate?.vehicles.map(v => v).map((vehicle, index) => {
         const color = vehicleNameToColor(vehicle.name);
 
         return {
