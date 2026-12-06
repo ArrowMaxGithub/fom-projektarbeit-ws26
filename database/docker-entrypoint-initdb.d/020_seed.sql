@@ -616,7 +616,7 @@ VALUES (
         NULL,
         'zuschauer',
         NULL,
-        'true',
+        'false',
         NULL
     );
 
