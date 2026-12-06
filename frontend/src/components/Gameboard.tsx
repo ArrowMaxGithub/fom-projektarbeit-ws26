@@ -14,10 +14,11 @@ type GameboardProps = {
     gamestate: GameState | null,
     lastMisterXShowPos: number | null,
     selectedTicket: Ticket | null,
+    nodeSize: number,
     makeMove: (to_node: number) => void,
 }
 
-export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, selectedTicket, makeMove }: GameboardProps) {
+export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, selectedTicket, nodeSize, makeMove }: GameboardProps) {
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [isDragging, setIsDragging] = useState<boolean>(false);
     const [center, setCenter] = useState<number[]>([500, 500]);
@@ -27,7 +28,6 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
     const [mappedNodes, setMappedNodes] = useState<NodeData[]>([]);
     const [mappedPlayers, setMappedPlayers] = useState<PlayerData[]>([]);
     const [mappedVehicles, setMappedVehicles] = useState<VehicleData[]>([]);
-    const nodeSize = 80;
     const view = 1200;
     const mrxNode = getNode(gamestate, lastMisterXShowPos) ?? null;
     const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString();
@@ -92,7 +92,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
             {
                 // Draw nodes as white numbered circles, clickable if legal dst nodes 
                 mappedNodes.map(({ id, number, vehicles, is_legal, is_current, x, y }, _index) =>
-                    <MapNode key={id} id={id} number={number} vehicles={vehicles} is_legal={is_legal} is_selected={false} x={x} y={y} onClick={makeMove}></MapNode>
+                    <MapNode key={id} id={id} number={number} vehicles={vehicles} is_legal={is_legal} is_selected={false} x={x} y={y} size={nodeSize} onClick={makeMove}></MapNode>
                 )
             }
             {
