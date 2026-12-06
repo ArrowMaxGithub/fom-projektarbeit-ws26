@@ -26,10 +26,11 @@ type MapnodeProps = {
     is_selected: boolean,
     x: number,
     y: number,
+    size: number,
     onClick: (node_id: number) => void,
 }
 
-export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x, y, onClick }: MapnodeProps) {
+export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x, y, size, onClick }: MapnodeProps) {
     const vehiclesToNodeSvg: Record<string, SvgComponent> = {
         "1,2,3,4": NodeAll,
         "2,4": NodeBusBlack,
@@ -60,10 +61,10 @@ export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x
     return <g>
         <Icon
             className={className}
-            width={80}
-            height={80}
-            x={x - 40}
-            y={y - 40}
+            width={size}
+            height={size}
+            x={x - size * 0.5}
+            y={y - size * 0.5}
         ></Icon>
 
         <text
@@ -76,7 +77,7 @@ export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x
 
         <circle
             className={is_selected ? className + "Selected " : className}
-            r={50}
+            r={size * 0.5 + 10}
             cx={x}
             cy={y}
             stroke={is_selected ? "#006500" : "none"}

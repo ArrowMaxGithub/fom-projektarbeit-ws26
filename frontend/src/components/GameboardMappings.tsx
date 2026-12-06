@@ -120,7 +120,7 @@ export interface PlayerData {
     y: number,
 }
 
-export function mapPlayers(gamestate: GameState | null, node_size: number): PlayerData[] {
+export function mapPlayers(gamestate: GameState | null, nodeSize: number): PlayerData[] {
     const filtered = gamestate?.players.map((player, _index) => {
         const current_node = getNode(gamestate, player.current_node);
 
@@ -128,7 +128,7 @@ export function mapPlayers(gamestate: GameState | null, node_size: number): Play
             return undefined;
         }
 
-        const nudge = 0.5 * node_size + 10;
+        const nudge = 0.5 * nodeSize + 10;
         const color = getPlayerColor(player.name)
         const role = role_to_role_label(player.role);
 
