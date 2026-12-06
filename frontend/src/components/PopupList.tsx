@@ -9,32 +9,20 @@ type PopupListProps = {
 
 export type PopupSetter = Dispatch<SetStateAction<PopupMessageDate[]>>;
 
-export function addInfoPopup(setter: PopupSetter, message: string, timeout: number) {
-    setter((prev) => {
-        const pop: PopupMessageDate = { message, kind: Kind.Info, timeout, remaining: timeout };
-        return [...prev, pop];
-    })
+export function successPopup(message: string, timeout: number): PopupMessageDate {
+    return { message, kind: Kind.Success, timeout, remaining: timeout };
 }
 
-export function addSuccessPopup(setter: PopupSetter, message: string, timeout: number) {
-    setter((prev) => {
-        const pop: PopupMessageDate = { message, kind: Kind.Success, timeout, remaining: timeout };
-        return [...prev, pop];
-    })
+export function infoPopup(message: string, timeout: number): PopupMessageDate {
+    return { message, kind: Kind.Info, timeout, remaining: timeout };
 }
 
-export function addWarningPopup(setter: PopupSetter, message: string, timeout: number) {
-    setter((prev) => {
-        const pop: PopupMessageDate = { message, kind: Kind.Warning, timeout, remaining: timeout };
-        return [...prev, pop];
-    })
+export function arningPopup(message: string, timeout: number): PopupMessageDate {
+    return { message, kind: Kind.Warning, timeout, remaining: timeout };
 }
 
-export function addErrorPopup(setter: PopupSetter, message: string, timeout: number) {
-    setter((prev) => {
-        const pop: PopupMessageDate = { message, kind: Kind.Error, timeout, remaining: timeout };
-        return [...prev, pop];
-    })
+export function errorPopup(message: string, timeout: number): PopupMessageDate {
+    return { message, kind: Kind.Error, timeout, remaining: timeout };
 }
 
 export default function PopupList({ popupList, setPopupList }: PopupListProps) {
