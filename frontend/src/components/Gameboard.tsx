@@ -15,22 +15,33 @@ type GameboardProps = {
     lastMisterXShowPos: number | null,
     selectedTicket: Ticket | null,
     nodeSize: number,
+    bgImageBase64: string | null,
+    resetView: boolean,
     makeMove: (to_node: number) => void,
 }
 
-export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, selectedTicket, nodeSize, makeMove }: GameboardProps) {
+export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, selectedTicket, nodeSize, bgImageBase64, resetView, makeMove }: GameboardProps) {
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [isDragging, setIsDragging] = useState<boolean>(false);
-    const [center, setCenter] = useState<number[]>([500, 500]);
+    const [center, setCenter] = useState<number[]>([1000, 1000]);
     const [zoom, setZoom] = useState<number>(1.0);
     const [nodeStates, setNodeStates] = useState<NodeState[]>([]);
     const [mappedConnections, setMappedConnections] = useState<ConnectionData[]>([]);
     const [mappedNodes, setMappedNodes] = useState<NodeData[]>([]);
     const [mappedPlayers, setMappedPlayers] = useState<PlayerData[]>([]);
     const [mappedVehicles, setMappedVehicles] = useState<VehicleData[]>([]);
-    const view = 1200;
+    const [view, setView] = useState<number>(1000);
     const mrxNode = getNode(gamestate, lastMisterXShowPos) ?? null;
     const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString();
+
+    useEffect(() => {
+        if (!gamestate) return;
+        const width = gamestate.info.map_dimensions[0];
+        const height = gamestate.info.map_dimensions[0];
+        setCenter([width / 2, height / 2]);
+        setZoom(1.0);
+        setView(width);
+    }, [resetView])
 
     useEffect(() => {
         if (!playerId || !gamestate) {
@@ -45,9 +56,9 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
     useEffect(() => {
         setMappedConnections(mapConnections(gamestate, selectedTicket));
         setMappedNodes(mapNodes(gamestate, playerId, nodeStates, []));
-        setMappedPlayers(mapPlayers(gamestate, nodeSize));
+        setMappedPlayers(mapPlayers(gamestate, nodeSize, zoom));
         setMappedVehicles(mapVehicles(gamestate));
-    }, [nodeStates])
+    }, [nodeStates, zoom])
 
     useEffect(() => {
         const handleWheel = (e: WheelEvent) => {
@@ -68,7 +79,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
 
     function handleMouseMouse(e: MouseEvent) {
         if (isDragging) {
-            setCenter((prev) => [prev[0] - e.movementX * zoom, prev[1] - e.movementY * zoom])
+            setCenter((prev) => [prev[0] - e.movementX * zoom * view / 1000, prev[1] - e.movementY * zoom * view / 1000])
         }
     }
 
@@ -83,6 +94,8 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
             onMouseUp={(_e) => setIsDragging(false)}
             onMouseMove={(e) => handleMouseMouse(e)}
             onMouseLeave={(_e) => setIsDragging(false)}>
+            <rect width={gamestate?.info.map_dimensions[0]} height={gamestate?.info.map_dimensions[1]} fill='#141519'></rect>
+            <image visibility={bgImageBase64 === null ? "hidden" : ""} x={0} y={0} width={gamestate?.info.map_dimensions[0]} height={gamestate?.info.map_dimensions[1]} preserveAspectRatio={"xMidYMid slice"} href={`${bgImageBase64}`}></image>
             {
                 // Draw connections with nudged colored lines
                 mappedConnections.map(({ id, partsIndex, color, x1, y1, x2, y2 }, _index) =>
@@ -92,12 +105,12 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
             {
                 // Draw nodes as white numbered circles, clickable if legal dst nodes 
                 mappedNodes.map(({ id, number, vehicles, is_legal, is_current, x, y }, _index) =>
-                    <MapNode key={id} id={id} number={number} vehicles={vehicles} is_legal={is_legal} is_selected={false} x={x} y={y} size={nodeSize} onClick={makeMove}></MapNode>
+                    <MapNode key={id} id={id} number={number} vehicles={vehicles} is_legal={is_legal} is_selected={false} x={x} y={y} size={nodeSize} onClick={makeMove} zoom={zoom}></MapNode>
                 )
             }
             {
                 // Show player name and role below player's current node
-                mappedPlayers.map(({ id, color, x, y }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y}></   PlayerFigure>)
+                mappedPlayers.map(({ id, color, x, y, scale }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y} scale={scale}></   PlayerFigure>)
             }
             {
                 // Show last known Mr.X position as dotted ring around node
@@ -119,8 +132,8 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
                         strokeWidth={2}
                         strokeLinecap="round"
                         strokeDasharray="5,5"
-                        cx={20}
-                        cy={20 + mapVehicles(gamestate).length * 30}
+                        cx={50}
+                        cy={50 + mapVehicles(gamestate).length * 30}
                         r={10}
                     />
                     <text
@@ -128,8 +141,8 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
                         fill="#9ca3af"
                         stroke="#9ca3af"
                         strokeWidth={1}
-                        x={40}
-                        y={27 + mapVehicles(gamestate).length * 30}
+                        x={70}
+                        y={57 + mapVehicles(gamestate).length * 30}
                     >- Letzte bekannte Mr. X Position</text>
                 </g>
             }

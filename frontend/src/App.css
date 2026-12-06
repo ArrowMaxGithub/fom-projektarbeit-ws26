@@ -23,7 +23,7 @@ hr {
   flex-direction: column;
   align-items: stretch;
   padding: 15px;
-  gap: 5px;
+  gap: 15px;
   height: calc(100vh - 30px);
 }
 
@@ -174,6 +174,7 @@ hr {
   flex-direction: row;
   align-items: stretch;
   justify-content: space-between;
+  gap: 15px;
 
   .EditorSettings {
     display: flex;
@@ -236,6 +237,7 @@ hr {
   flex-direction: row;
   align-items: stretch;
   justify-content: space-between;
+  gap: 15px;
 
   .GameControlButtons {
     display: flex;
@@ -277,17 +279,16 @@ hr {
 }
 
 .Gameboard {
-  padding: 20px;
   display: block;
   max-height: calc(100dvh - 125px);
   user-select: none;
+  border: #181a20 solid 4px;
 
   .MapNode {
     stroke-width: 2px;
   }
 
   .MapNodeText {
-    font-size: 25px;
     text-anchor: middle;
     dominant-baseline: central;
   }

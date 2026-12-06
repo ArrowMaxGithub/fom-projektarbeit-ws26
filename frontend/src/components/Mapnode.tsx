@@ -17,6 +17,7 @@ import NodeTaxiSubwayBlack from "../assets/nodes/node_taxi_subway_black.svg?reac
 import NodeTaxi from "../assets/nodes/node_taxi.svg?react"
 import NodeTaxiBlack from "../assets/nodes/node_taxi_black.svg?react"
 import Node from "../assets/nodes/node.svg?react"
+import SimpleNode from "../assets/nodes/simple_node.svg?react"
 
 type MapnodeProps = {
     id: number,
@@ -27,10 +28,11 @@ type MapnodeProps = {
     x: number,
     y: number,
     size: number,
+    zoom: number,
     onClick: (node_id: number) => void,
 }
 
-export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x, y, size, onClick }: MapnodeProps) {
+export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x, y, size, zoom, onClick }: MapnodeProps) {
     const vehiclesToNodeSvg: Record<string, SvgComponent> = {
         "1,2,3,4": NodeAll,
         "2,4": NodeBusBlack,
@@ -49,13 +51,24 @@ export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x
     }
 
     const key = vehicles.join(",");
-    const Icon = vehiclesToNodeSvg[key] ?? Node;
+    let Icon = vehiclesToNodeSvg[key] ?? Node;
+    let fontSize = 25;
 
     let className = "MapNodeText ";
     if (is_legal) {
         className += "Clickable ";
     } else {
         className += "Unclickable ";
+    }
+
+    if (zoom > 1.0) {
+        size *= zoom;
+        fontSize *= zoom;
+    }
+
+    if (zoom >= 1.5) {
+        Icon = SimpleNode;
+        fontSize = 50 * zoom;
     }
 
     return <g>
@@ -72,7 +85,8 @@ export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x
             fill={"#000000"}
             stroke={"#000000"}
             x={x}
-            y={y - 1}
+            y={y}
+            fontSize={fontSize}
         >{number}</text>
 
         <circle

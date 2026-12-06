@@ -33,7 +33,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
     const [isDragging, setIsDragging] = useState<boolean>(false);
-    const [center, setCenter] = useState<number[]>([500, 500]);
+    const [center, setCenter] = useState<number[]>([1000, 1000]);
     const [zoom, setZoom] = useState<number>(1.0);
     const [nodeStates, setNodeStates] = useState<NodeState[]>([]);
     const [mappedConnections, setMappedConnections] = useState<ConnectionData[]>([]);
@@ -41,11 +41,11 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
     const [mappedPlayers, setMappedPlayers] = useState<PlayerData[]>([]);
     const [mappedVehicles, setMappedVehicles] = useState<VehicleData[]>([]);
 
-    const view = 1200;
+    const view = 2000;
     const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString();
 
     useEffect(() => {
-        setCenter([500, 500]);
+        setCenter([gamestate.info.map_dimensions[0] / 2, gamestate.info.map_dimensions[1] / 2]);
         setZoom(1.0);
     }, [resetView])
 
@@ -71,7 +71,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
 
         setMappedConnections(mapConnections(tempGamestate, selectedTicket));
         setMappedNodes(mapNodes(tempGamestate, editorPlayer.player_id, nodeStates, selectedNodes));
-        setMappedPlayers(mapPlayers(tempGamestate, nodeSize));
+        setMappedPlayers(mapPlayers(tempGamestate, nodeSize, zoom));
         setMappedVehicles(mapVehicles(tempGamestate));
 
         if (connToAdd) {
@@ -113,7 +113,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
         }
 
         if (isDragging) {
-            setCenter((prev) => [prev[0] - e.movementX * zoom, prev[1] - e.movementY * zoom])
+            setCenter((prev) => [prev[0] - e.movementX * zoom * view / 1000, prev[1] - e.movementY * zoom * view / 1000])
         }
     }
 
@@ -129,6 +129,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             onMouseUp={(_e) => setIsDragging(false)}
             onMouseMove={handleMouseMouse}
             onMouseLeave={(_e) => setIsDragging(false)}>
+            <rect width={gamestate.info.map_dimensions[0]} height={gamestate.info.map_dimensions[1]} fill='#141519'></rect>
             <image visibility={bgImageBase64 === null ? "hidden" : ""} x={0} y={0} width={gamestate.info.map_dimensions[0]} height={gamestate.info.map_dimensions[1]} preserveAspectRatio={"xMidYMid slice"} href={`${bgImageBase64}`}></image>
             {
                 // Draw connections with nudged colored lines
@@ -141,7 +142,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
                 // Draw nodes as white numbered circles, clickable if legal dst nodes 
 
                 mappedNodes.map(({ id, number, vehicles, is_legal, is_selected, x, y }, _index) =>
-                    <Mapnode key={id} id={id} number={number} vehicles={vehicles} is_legal={isPlaying ? is_legal : true} is_selected={is_selected} x={x} y={y} size={nodeSize} onClick={onClickNode}></Mapnode>
+                    <Mapnode key={id} id={id} number={number} vehicles={vehicles} is_legal={isPlaying ? is_legal : true} is_selected={is_selected} x={x} y={y} size={nodeSize} onClick={onClickNode} zoom={zoom}></Mapnode>
                 )
             }
             {
@@ -155,7 +156,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             }
             {
                 // Show player name and role below player's current node
-                mappedPlayers.map(({ id, color, x, y }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y}></PlayerFigure>)
+                mappedPlayers.map(({ id, color, x, y, scale }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y} scale={scale}></PlayerFigure>)
             }
             {
                 // Show legend of vehicles
@@ -231,7 +232,7 @@ export function defaultEditorGameState(): GameState {
             room_id: 0,
             creator_name: "",
             map_name: "",
-            map_dimensions: [1000, 1000],
+            map_dimensions: [2000, 2000],
             status: "lobby",
             current_round: 1,
             current_phase: "mister_x",
