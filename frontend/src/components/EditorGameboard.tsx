@@ -19,13 +19,15 @@ type EditorGameboardProps = {
     errorConn: [number[], string] | null,
     resetView: boolean,
     bgImageBase64: string | null,
+    nodeSize: number,
     onClickNode: (node_id: number) => void,
     onClickMap: (mapX: number, mapY: number) => void,
+    onMoveMap: (mapX: number, mapY: number) => void,
     onAcceptConnection: () => void,
     onDeleteConnection: () => void,
 }
 
-export default function EditorGameboard({ gamestate, selectedTicket, selectedNodes, connContextmenu, nodeToMove, errorConn, resetView, bgImageBase64, onClickNode, onClickMap, onAcceptConnection, onDeleteConnection }: EditorGameboardProps) {
+export default function EditorGameboard({ gamestate, selectedTicket, selectedNodes, connContextmenu, nodeToMove, errorConn, resetView, bgImageBase64, nodeSize, onClickNode, onClickMap, onMoveMap, onAcceptConnection, onDeleteConnection }: EditorGameboardProps) {
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
     const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -37,7 +39,6 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
     const [mappedPlayers, setMappedPlayers] = useState<PlayerData[]>([]);
     const [mappedVehicles, setMappedVehicles] = useState<VehicleData[]>([]);
 
-    const nodeSize = 80;
     const view = 1200;
     const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString();
 
@@ -85,7 +86,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
     function handleMouseMouse(e: MouseEvent) {
         if (nodeToMove) {
             const point = translateToSvgCoord(svgRef.current!, e.clientX, e.clientY);
-            onClickMap(point.x, point.y);
+            onMoveMap(point.x, point.y);
             return;
         }
 
@@ -118,11 +119,11 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
                 // Draw nodes as white numbered circles, clickable if legal dst nodes 
 
                 mappedNodes.map(({ id, number, vehicles, is_legal, is_selected, x, y }, _index) =>
-                    <Mapnode key={id} id={id} number={number} vehicles={vehicles} is_legal={isPlaying ? is_legal : true} is_selected={is_selected} x={x} y={y} onClick={onClickNode}></Mapnode>
+                    <Mapnode key={id} id={id} number={number} vehicles={vehicles} is_legal={isPlaying ? is_legal : true} is_selected={is_selected} x={x} y={y} size={nodeSize} onClick={onClickNode}></Mapnode>
                 )
             }
             {
-                <ConnContextMenu node={getNode(gamestate, connContextmenu)!} onAccept={onAcceptConnection} onDelete={onDeleteConnection}></ConnContextMenu>
+                <ConnContextMenu node={getNode(gamestate, connContextmenu)!} nodeSize={nodeSize} onAccept={onAcceptConnection} onDelete={onDeleteConnection}></ConnContextMenu>
             }
             {
                 <svg visibility={errorConn === null ? "hidden" : ""} x={errorConn?.at(0)?.at(0)} y={errorConn?.at(0)?.at(1)}>

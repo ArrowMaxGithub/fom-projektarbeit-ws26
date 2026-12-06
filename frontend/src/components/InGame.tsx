@@ -27,6 +27,7 @@ export default function InGame({ active, socket, playerName, setAccountBarHeader
     const [gameover, setGameover] = useState<boolean>(false);
     const [selectedTicket, setselectedTicket] = useState<Ticket | null>(null);
     const [activeTab, setActiveTab] = useState<number>(0);
+    const [nodeSize, setNodeSize] = useState<number>(80);
 
     const mister_x_show = [4, 9, 14, 19];
 
@@ -281,7 +282,7 @@ export default function InGame({ active, socket, playerName, setAccountBarHeader
 
     return <div className="InGame">
         <div className="MainPanel">
-            <Gameboard playerId={playerId} gamestate={gamestate} lastMisterXShowPos={lastMisterXShowPos} selectedTicket={selectedTicket} makeMove={makeMove}></Gameboard>
+            <Gameboard playerId={playerId} gamestate={gamestate} lastMisterXShowPos={lastMisterXShowPos} selectedTicket={selectedTicket} makeMove={makeMove} nodeSize={nodeSize}></Gameboard>
             <div className="GameControlButtons" hidden={gamestate?.info.status !== "lobby"}>
                 <button
                     disabled={playerId === null}

@@ -1,7 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import type { Connection, ExportedMap, GameState, MapNode, Ticket } from "../interfaces";
 import EditorGameboard, { defaultEditorGameState } from "./EditorGameboard";
-import { getNextConnectionId, getNextNodeId, getNextNodeNumber, getNode, getVehicleByName, isCrossingConnection, isOverlappingConnection, repopulateIds } from "./GameStateHelpers";
+import { getNextConnectionId, getNextNodeId, getNextNodeNumber, getNode, getVehicleByName, isCrossingConnection, isEndingConnection, isOverlappingConnection, repopulateIds } from "./GameStateHelpers";
 import { EditorTools } from "./EditorTools";
 import EditorFilters from "./EditorFilters";
 import Chat from "./Chat";
@@ -27,6 +27,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     const [mapName, setmapName] = useState<string>("");
     const [resetView, setResetView] = useState<boolean>(false);
     const [bgImageBase64, setBgImageBase64] = useState<string | null>(null);
+    const [nodeSize, setNodeSize] = useState<number>(80);
 
     useEffect(() => {
         function onImport(map: ExportedMap) {
@@ -71,6 +72,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
                 const vehicle = prev?.vehicle_id;
                 const overlap = isOverlappingConnection(gamestate, conn);
                 const crossing = isCrossingConnection(gamestate, conn);
+                const ending = isEndingConnection(gamestate, conn);
 
                 if (overlap.length !== 0) {
                     console.error(`Connection from ${overlap[0]} to ${overlap[1]} already used for vehicle ${vehicle}`);
@@ -97,6 +99,22 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
                     setSelectedNodes(prev_nodes => {
                         const new_nodes = prev_nodes.filter(n => n !== crossing[1]);
                         conn.via = conn.via.filter(v => v !== crossing[2]);
+                        conn.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
+                        return new_nodes;
+                    });
+
+                    return conn;
+                }
+
+                if (ending.length !== 0) {
+                    console.error(`Connection from ${ending[0]} to ${ending[1]} with vehicle ${vehicle} must stop at ${ending[2]}`);
+                    const end = getNode(gamestate, ending[2])!;
+                    const x = end.position_x;
+                    const y = end.position_y;
+                    setoErrorConn([[x, y], "Haltepunkt benötigt"]);
+                    setSelectedNodes(prev_nodes => {
+                        const new_nodes = prev_nodes.filter(n => n !== ending[1]);
+                        conn.via = conn.via.filter(v => v !== ending[2]);
                         conn.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
                         return new_nodes;
                     });
@@ -183,7 +201,8 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         setNodeToMove(prev => {
             if (!prev) return null;
 
-            const node = getNode(gamestate, prev)!;
+            const node = getNode(gamestate, prev);
+            if (!node) return null;
             node.position_x = x;
             node.position_y = y;
 
@@ -275,14 +294,45 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
 
     }
 
-    function handleMapClick(mapX: number, mapY: number) {
-        switch (activeTool) {
-            case "add_node": return handleAddNode(mapX, mapY);
-            case "move_node": return handleMoveNode(mapX, mapY);
+    function handleMapMove(x: number, y: number) {
+        if (nodeToMove) {
+            handleMoveNode(x, y);
         }
     }
 
+    function handleMapClick(x: number, y: number) {
+        if (activeTool === "add_conn" || activeTool === "remove_node") return;
+        if (activeTool === "move_node") return handleMoveNode(x, y);
+
+        const closeNode = gamestate.nodes.find(n => Math.sqrt(Math.pow(n.position_x - x, 2) + Math.pow(n.position_y - y, 2)) < nodeSize);
+
+        if (closeNode) {
+            console.log(`Clicked map near node ${closeNode.node_id}. Selecting node to move instead.`);
+
+            setNodeToMove(prev => {
+                if (prev === closeNode.node_id) return null;
+                closeNode.position_x = x;
+                closeNode.position_y = y;
+                return closeNode.node_id;
+            });
+            setGameState((prev_gamestate) => {
+                return {
+                    ...prev_gamestate,
+                };
+            });
+            return;
+        }
+
+        if (activeTool === "add_node") return handleAddNode(x, y);
+    }
+
     function handleNodeClick(node: number) {
+        console.log(`Node ${node} clicked`);
+
+        if (activeTool === "add_node") {
+            return;
+        }
+
         if (activeTool === "move_node") {
             return setNodeToMove(prev => prev === node ? null : node);
         }
@@ -420,7 +470,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
 
     return <div className="Editor">
         <div className="MainPanel">
-            <EditorGameboard gamestate={gamestate} selectedTicket={selectedTicket} selectedNodes={selectedNodes} onClickNode={handleNodeClick} onClickMap={handleMapClick} onAcceptConnection={handleAcceptConnection} onDeleteConnection={handleDeleteConnection} connContextmenu={connContextMenu} nodeToMove={nodeToMove} errorConn={errorConn} resetView={resetView} bgImageBase64={bgImageBase64}></EditorGameboard>
+            <EditorGameboard gamestate={gamestate} selectedTicket={selectedTicket} selectedNodes={selectedNodes} onClickNode={handleNodeClick} onClickMap={handleMapClick} onMoveMap={handleMapMove} onAcceptConnection={handleAcceptConnection} onDeleteConnection={handleDeleteConnection} connContextmenu={connContextMenu} nodeToMove={nodeToMove} errorConn={errorConn} resetView={resetView} bgImageBase64={bgImageBase64} nodeSize={nodeSize}></EditorGameboard>
         </div>
         <div className="SidePanel">
             <div className="SidePanelTop">
