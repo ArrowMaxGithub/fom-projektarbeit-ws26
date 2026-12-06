@@ -355,5 +355,5 @@ export function isSameConnection(a: Connection, b: Connection): boolean {
     return (
         (a.from_node_id === b.from_node_id && a.to_node_id === b.to_node_id) ||
         (a.from_node_id === b.to_node_id && a.to_node_id === b.from_node_id)) &&
-        a.via.sort().join(',') === b.via.sort().join(',')
+        a.via.toSorted().join(',') === b.via.toSorted().join(',')
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import type { Connection, ExportedMap, GameState, MapNode, Ticket } from "../interfaces";
 import EditorGameboard, { defaultEditorGameState } from "./EditorGameboard";
-import { eraseConnection, getNextConnectionId, getNextNodeId, getNextNodeNumber, getNode, getVehicleByName, isCrossingConnection, isEndingConnection, isOverlappingConnection, isSameConnection, repopulateIds } from "./GameStateHelpers";
+import { getNextConnectionId, getNextNodeId, getNextNodeNumber, getNode, getVehicleByName, isCrossingConnection, isEndingConnection, isOverlappingConnection, isSameConnection, repopulateIds } from "./GameStateHelpers";
 import { EditorTools } from "./EditorTools";
 import EditorFilters from "./EditorFilters";
 import Chat from "./Chat";
@@ -15,6 +15,8 @@ type EditorProps = {
 }
 
 export default function Editor({ active, socket, playerName }: EditorProps) {
+    const [gamestateHistory, setGameStateHistory] = useState<GameState[]>([]);
+    const [historyIndex, setHistoryIndex] = useState<number>(-1);
     const [gamestate, setGameState] = useState<GameState>(defaultEditorGameState());
     const [selectedTicket, setselectedTicket] = useState<Ticket | null>(null);
     const [activeTool, setActiveTool] = useState<string | null>(null);
@@ -30,6 +32,24 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     const [nodeSize, setNodeSize] = useState<number>(80);
     const [connToAdd, setConnToAdd] = useState<Connection | null>(null);
     const [connToRemove, setConnToRemove] = useState<Connection | null>(null);
+
+    const SAVE_INTERVAL = 30_000;
+
+    useEffect(() => {
+        const interval = setInterval(() => save(), SAVE_INTERVAL);
+        return () => clearInterval(interval);
+    }, [active, gamestate, historyIndex]);
+
+    function save() {
+        if (active) {
+            setHistoryIndex((prevIndex) => {
+                setGameStateHistory((prev) => {
+                    return [...prev.slice(0, prevIndex + 1), { ...gamestate, connections: gamestate.connections.filter(c => c), nodes: gamestate.nodes.filter(n => n) }];
+                });
+                return prevIndex + 1;
+            })
+        }
+    }
 
     useEffect(() => {
         function onImport(map: ExportedMap) {
@@ -153,6 +173,46 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         return null
     }
 
+    function restoreLastHistory() {
+        setHistoryIndex((prevIndex) => {
+            const index = prevIndex - 1;
+            setGameStateHistory((prev) => {
+                const restore = prev[index];
+                if (restore) {
+                    setGameState({ ...gamestate, connections: restore.connections.filter(c => c), nodes: restore.nodes.filter(n => n) });
+                    setActiveConn(null);
+                    setConnToAdd(null);
+                    setConnToRemove(null);
+                    setSelectedNodes([]);
+                } else {
+                    console.error(`No restore point at index: ${index}`);
+                }
+                return prev;
+            })
+            return index;
+        })
+    }
+
+    function restoreNextHistory() {
+        setHistoryIndex((prevIndex) => {
+            const index = prevIndex + 1;
+            setGameStateHistory((prev) => {
+                const restore = prev.at(index);
+                if (restore) {
+                    setGameState({ ...gamestate, connections: restore.connections.filter(c => c), nodes: restore.nodes.filter(n => n) });
+                    setActiveConn(null);
+                    setConnToAdd(null);
+                    setConnToRemove(null);
+                    setSelectedNodes([]);
+                } else {
+                    console.error(`No restore point at index: ${index}`);
+                }
+                return prev;
+            })
+            return index;
+        })
+    }
+
     function startNewConnection(nodes: number[]): Connection {
         const vehicle_id = getVehicleByName(gamestate, activeConnPalette)!.vehicle_id;
         const connection_id = getNextConnectionId(gamestate);
@@ -192,7 +252,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
             return {
                 ...prev,
                 nodes: [...prev.nodes, node],
-            };
+            }
         });
     }
 
@@ -395,6 +455,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     }
 
     function handleResetEditor() {
+        setGameStateHistory([]);
         setGameState(defaultEditorGameState);
         setSelectedNodes([]);
         setselectedTicket(null);
@@ -508,6 +569,12 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
                     <button onClick={() => confirm(`Soll die Karte ${mapName} importiert werden?`) ? handleImportMap() : null}>Karte importieren</button>
                     <button onClick={() => confirm(`Soll die Karte ${mapName} zurückgesetzt werden?`) ? handleResetEditor() : null}>Karte zurücksetzen</button>
                     <button onClick={() => confirm(`Soll die Karte ${mapName} final exportiert werden?`) ? handleExportMap() : null}>Karte exportieren</button>
+                    <div>
+                        <button disabled={historyIndex < 1} onClick={restoreLastHistory}>←</button>
+                        <button onClick={save}>💾</button>
+                        <button disabled={historyIndex >= gamestateHistory.length - 1} onClick={restoreNextHistory}>→</button>
+
+                    </div>
                 </div>
                 <div className="EditorInteractions">
                     <EditorTools activeTool={activeTool} activeConnPalette={activeConnPalette} handleSelectTool={handleSelectTool} handleSelectConnPalette={handleSelectConnPalette}></EditorTools>
