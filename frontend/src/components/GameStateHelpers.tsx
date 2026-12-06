@@ -326,3 +326,34 @@ export function isEndingConnection(gamestate: GameState, conn: Connection): numb
 
     return [];
 }
+
+export function eraseConnection(gamestate: GameState, conn: Connection): Connection[] {
+    console.log(`Erasing connection: ${conn.from_node_id} -> [${conn.via}] -> ${conn.to_node_id} with ${conn.vehicle_id}`);
+
+    return gamestate.connections.filter(c => {
+        if (!c) return null;
+        if (c.vehicle_id !== conn.vehicle_id) return c;
+
+        console.log(`Existing connection: ${c.from_node_id} -> [${c.via}] -> ${c.to_node_id} with ${c.vehicle_id}`);
+        if (
+            (c.from_node_id === conn.from_node_id && c.to_node_id === conn.to_node_id) ||
+            (c.from_node_id === conn.to_node_id && c.to_node_id === conn.from_node_id)) {
+            if (c.via.sort().join(',') === conn.via.sort().join(',')) {
+                return null;
+            }
+        }
+        return c;
+    })
+}
+
+export function isSameConnection(a: Connection, b: Connection): boolean {
+    if (!a || !b) return false;
+    if (a.vehicle_id !== b.vehicle_id) return false;
+    console.log(`Connection A: ${a.from_node_id} -> [${a.via}] -> ${a.to_node_id} with ${a.vehicle_id}`);
+    console.log(`Connection B: ${b.from_node_id} -> [${b.via}] -> ${b.to_node_id} with ${b.vehicle_id}`);
+
+    return (
+        (a.from_node_id === b.from_node_id && a.to_node_id === b.to_node_id) ||
+        (a.from_node_id === b.to_node_id && a.to_node_id === b.from_node_id)) &&
+        a.via.sort().join(',') === b.via.sort().join(',')
+}
