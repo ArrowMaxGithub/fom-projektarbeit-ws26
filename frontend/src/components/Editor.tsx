@@ -6,7 +6,7 @@ import { EditorTools } from "./EditorTools";
 import EditorFilters from "./EditorFilters";
 import Chat from "./Chat";
 import type { PopupMessageDate } from "./PopupMessage";
-import { successPopup } from "./PopupList";
+import { errorPopup, successPopup } from "./PopupList";
 
 type EditorProps = {
     active: boolean,
@@ -87,20 +87,32 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
     }, [socket])
 
     useEffect(() => {
-        setActiveConn(prev => {
+        setActiveConn((prev) => {
             const nodes = selectedNodes;
             const conn = prev ?? startNewConnection(nodes);
+            conn.from_node_id = nodes.at(0) ?? -1;
+            conn.via = nodes.slice(1, -1) ?? [];
+            conn.to_node_id = nodes.at(-1) ?? -1;
+            return { ...conn };
+        });
+    }, [selectedNodes])
+
+    useEffect(() => {
+        setActiveConn(prev => {
+            if (!prev) return null;
+            const nodes = [prev.from_node_id, ...prev.via, prev.to_node_id];
 
             // Check existing connections for any overlap or crossings, including vias => if already used for this vehicle: remove overlap from selected nodes with error
             if (activeTool === "add_conn") {
                 for (let i = 0; i <= nodes.length - 1; i++) {
                     const vehicle = prev?.vehicle_id;
-                    const overlap = isOverlappingConnection(gamestate, conn);
-                    const crossing = isCrossingConnection(gamestate, conn);
-                    const ending = isEndingConnection(gamestate, conn);
+                    const overlap = isOverlappingConnection(gamestate, prev);
+                    const crossing = isCrossingConnection(gamestate, prev);
+                    const ending = isEndingConnection(gamestate, prev);
 
                     if (overlap.length !== 0) {
                         console.error(`Connection from ${overlap[0]} to ${overlap[1]} already used for vehicle ${vehicle}`);
+                        addPopup(errorPopup("Verbindung konnte nicht hinzugefügt werden", 2000));
                         const overlap_0 = getNode(gamestate, overlap[0])!;
                         const overlap_1 = getNode(gamestate, overlap[1])!;
                         const x = overlap_0.position_x + (overlap_1.position_x - overlap_0.position_x) / 2;
@@ -108,50 +120,45 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
                         setoErrorConn([[x, y], "Duplikat"]);
                         setSelectedNodes(prev_nodes => {
                             const new_nodes = prev_nodes.filter(n => n !== overlap[1]);
-                            conn.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
+                            prev.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
                             return new_nodes;
                         });
-
-                        return conn;
+                        return null;
                     }
 
                     if (crossing.length !== 0) {
                         console.error(`Connection from ${crossing[0]} to ${crossing[1]} with vehicle ${vehicle} is crossing other connections at ${crossing[2]}`);
+                        addPopup(errorPopup("Verbindung konnte nicht hinzugefügt werden", 2000));
                         const cross = getNode(gamestate, crossing[2])!;
                         const x = cross.position_x;
                         const y = cross.position_y;
                         setoErrorConn([[x, y], "Kreuzung benötigt Umsteigepunkt"]);
                         setSelectedNodes(prev_nodes => {
                             const new_nodes = prev_nodes.filter(n => n !== crossing[1]);
-                            conn.via = conn.via.filter(v => v !== crossing[2]);
-                            conn.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
+                            prev.via = prev.via.filter(v => v !== crossing[2]);
+                            prev.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
                             return new_nodes;
                         });
-
-                        return conn;
+                        return null;
                     }
 
                     if (ending.length !== 0) {
                         console.error(`Connection from ${ending[0]} to ${ending[1]} with vehicle ${vehicle} must stop at ${ending[2]}`);
+                        addPopup(errorPopup("Verbindung konnte nicht hinzugefügt werden", 2000));
                         const end = getNode(gamestate, ending[2])!;
                         const x = end.position_x;
                         const y = end.position_y;
                         setoErrorConn([[x, y], "Haltepunkt benötigt"]);
                         setSelectedNodes(prev_nodes => {
                             const new_nodes = prev_nodes.filter(n => n !== ending[1]);
-                            conn.via = conn.via.filter(v => v !== ending[2]);
-                            conn.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
+                            prev.via = prev.via.filter(v => v !== ending[2]);
+                            prev.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
                             return new_nodes;
                         });
-
-                        return conn;
+                        return null;
                     }
                 }
             }
-
-            conn.from_node_id = nodes.at(0) ?? -1;
-            conn.to_node_id = nodes.at(-1) ?? -1;
-            conn.via = nodes.slice(1, -1) ?? [];
 
             if (nodes.length >= 2) {
                 setConnContextMenu(nodes.at(-1)!);
@@ -159,9 +166,9 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
                 setConnContextMenu(null);
             }
 
-            return { ...conn };
+            return prev;
         });
-    }, [selectedNodes])
+    }, [activeConn, gamestate])
 
     useEffect(() => {
         if (activeTool === "add_conn") {
@@ -187,6 +194,7 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
                     setConnToRemove(null);
                     setSelectedNodes([]);
                 } else {
+                    addPopup(errorPopup("Kein Savestate vorhanden", 2000));
                     console.error(`No restore point at index: ${index}`);
                 }
                 return prev;
@@ -207,6 +215,7 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
                     setConnToRemove(null);
                     setSelectedNodes([]);
                 } else {
+                    addPopup(errorPopup("Kein Savestate vorhanden", 2000));
                     console.error(`No restore point at index: ${index}`);
                 }
                 return prev;
@@ -450,6 +459,10 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
     function handleSelectConnPalette(e: MouseEvent, name: string) {
         e.stopPropagation();
         setoErrorConn(null);
+        setConnToAdd(null);
+        setConnToRemove(null);
+        setActiveConn(null);
+        setSelectedNodes([]);
         setActiveConnPalette(name);
         if (activeConn) {
             activeConn.vehicle_id = getVehicleByName(gamestate, name)?.vehicle_id!;
@@ -526,6 +539,7 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
         const file = files[0];
 
         if (!file.name.endsWith(".png")) {
+            addPopup(errorPopup("Nur .PNG Dateien sind als Hintergrund erlaubt", 4000));
             console.error("Only PNG-background images are supported");
             return;
         }
