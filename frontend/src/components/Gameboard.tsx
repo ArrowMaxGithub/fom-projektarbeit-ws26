@@ -79,7 +79,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
 
     function handleMouseMouse(e: MouseEvent) {
         if (isDragging) {
-            setCenter((prev) => [prev[0] - e.movementX * zoom * view / 1000, prev[1] - e.movementY * zoom * view / 1000])
+            setCenter((prev) => [prev[0] - e.movementX * zoom * 1.66, prev[1] - e.movementY * zoom * 1.66])
         }
     }
 
