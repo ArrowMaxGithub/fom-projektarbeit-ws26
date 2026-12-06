@@ -1,7 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import type { Connection, ExportedMap, GameState, MapNode, Ticket } from "../interfaces";
 import EditorGameboard, { defaultEditorGameState } from "./EditorGameboard";
-import { getNextConnectionId, getNextNodeId, getNextNodeNumber, getNode, getVehicleByName, isCrossingConnection, isEndingConnection, isOverlappingConnection, repopulateIds } from "./GameStateHelpers";
+import { eraseConnection, getNextConnectionId, getNextNodeId, getNextNodeNumber, getNode, getVehicleByName, isCrossingConnection, isEndingConnection, isOverlappingConnection, isSameConnection, repopulateIds } from "./GameStateHelpers";
 import { EditorTools } from "./EditorTools";
 import EditorFilters from "./EditorFilters";
 import Chat from "./Chat";
@@ -28,6 +28,8 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     const [resetView, setResetView] = useState<boolean>(false);
     const [bgImageBase64, setBgImageBase64] = useState<string | null>(null);
     const [nodeSize, setNodeSize] = useState<number>(80);
+    const [connToAdd, setConnToAdd] = useState<Connection | null>(null);
+    const [connToRemove, setConnToRemove] = useState<Connection | null>(null);
 
     useEffect(() => {
         function onImport(map: ExportedMap) {
@@ -68,58 +70,60 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
             const conn = prev ?? startNewConnection(nodes);
 
             // Check existing connections for any overlap or crossings, including vias => if already used for this vehicle: remove overlap from selected nodes with error
-            for (let i = 0; i <= nodes.length - 1; i++) {
-                const vehicle = prev?.vehicle_id;
-                const overlap = isOverlappingConnection(gamestate, conn);
-                const crossing = isCrossingConnection(gamestate, conn);
-                const ending = isEndingConnection(gamestate, conn);
+            if (activeTool === "add_conn") {
+                for (let i = 0; i <= nodes.length - 1; i++) {
+                    const vehicle = prev?.vehicle_id;
+                    const overlap = isOverlappingConnection(gamestate, conn);
+                    const crossing = isCrossingConnection(gamestate, conn);
+                    const ending = isEndingConnection(gamestate, conn);
 
-                if (overlap.length !== 0) {
-                    console.error(`Connection from ${overlap[0]} to ${overlap[1]} already used for vehicle ${vehicle}`);
-                    const overlap_0 = getNode(gamestate, overlap[0])!;
-                    const overlap_1 = getNode(gamestate, overlap[1])!;
-                    const x = overlap_0.position_x + (overlap_1.position_x - overlap_0.position_x) / 2;
-                    const y = overlap_0.position_y + (overlap_1.position_y - overlap_0.position_y) / 2;
-                    setoErrorConn([[x, y], "Duplikat"]);
-                    setSelectedNodes(prev_nodes => {
-                        const new_nodes = prev_nodes.filter(n => n !== overlap[1]);
-                        conn.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
-                        return new_nodes;
-                    });
+                    if (overlap.length !== 0) {
+                        console.error(`Connection from ${overlap[0]} to ${overlap[1]} already used for vehicle ${vehicle}`);
+                        const overlap_0 = getNode(gamestate, overlap[0])!;
+                        const overlap_1 = getNode(gamestate, overlap[1])!;
+                        const x = overlap_0.position_x + (overlap_1.position_x - overlap_0.position_x) / 2;
+                        const y = overlap_0.position_y + (overlap_1.position_y - overlap_0.position_y) / 2;
+                        setoErrorConn([[x, y], "Duplikat"]);
+                        setSelectedNodes(prev_nodes => {
+                            const new_nodes = prev_nodes.filter(n => n !== overlap[1]);
+                            conn.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
+                            return new_nodes;
+                        });
 
-                    return conn;
-                }
+                        return conn;
+                    }
 
-                if (crossing.length !== 0) {
-                    console.error(`Connection from ${crossing[0]} to ${crossing[1]} with vehicle ${vehicle} is crossing other connections at ${crossing[2]}`);
-                    const cross = getNode(gamestate, crossing[2])!;
-                    const x = cross.position_x;
-                    const y = cross.position_y;
-                    setoErrorConn([[x, y], "Kreuzung benötigt Umsteigepunkt"]);
-                    setSelectedNodes(prev_nodes => {
-                        const new_nodes = prev_nodes.filter(n => n !== crossing[1]);
-                        conn.via = conn.via.filter(v => v !== crossing[2]);
-                        conn.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
-                        return new_nodes;
-                    });
+                    if (crossing.length !== 0) {
+                        console.error(`Connection from ${crossing[0]} to ${crossing[1]} with vehicle ${vehicle} is crossing other connections at ${crossing[2]}`);
+                        const cross = getNode(gamestate, crossing[2])!;
+                        const x = cross.position_x;
+                        const y = cross.position_y;
+                        setoErrorConn([[x, y], "Kreuzung benötigt Umsteigepunkt"]);
+                        setSelectedNodes(prev_nodes => {
+                            const new_nodes = prev_nodes.filter(n => n !== crossing[1]);
+                            conn.via = conn.via.filter(v => v !== crossing[2]);
+                            conn.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
+                            return new_nodes;
+                        });
 
-                    return conn;
-                }
+                        return conn;
+                    }
 
-                if (ending.length !== 0) {
-                    console.error(`Connection from ${ending[0]} to ${ending[1]} with vehicle ${vehicle} must stop at ${ending[2]}`);
-                    const end = getNode(gamestate, ending[2])!;
-                    const x = end.position_x;
-                    const y = end.position_y;
-                    setoErrorConn([[x, y], "Haltepunkt benötigt"]);
-                    setSelectedNodes(prev_nodes => {
-                        const new_nodes = prev_nodes.filter(n => n !== ending[1]);
-                        conn.via = conn.via.filter(v => v !== ending[2]);
-                        conn.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
-                        return new_nodes;
-                    });
+                    if (ending.length !== 0) {
+                        console.error(`Connection from ${ending[0]} to ${ending[1]} with vehicle ${vehicle} must stop at ${ending[2]}`);
+                        const end = getNode(gamestate, ending[2])!;
+                        const x = end.position_x;
+                        const y = end.position_y;
+                        setoErrorConn([[x, y], "Haltepunkt benötigt"]);
+                        setSelectedNodes(prev_nodes => {
+                            const new_nodes = prev_nodes.filter(n => n !== ending[1]);
+                            conn.via = conn.via.filter(v => v !== ending[2]);
+                            conn.to_node_id = new_nodes.at(-1) ?? new_nodes[0] ?? -1;
+                            return new_nodes;
+                        });
 
-                    return conn;
+                        return conn;
+                    }
                 }
             }
 
@@ -138,16 +142,11 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     }, [selectedNodes])
 
     useEffect(() => {
-        setGameState(prev => {
-            if (!activeConn) return prev;
-            if (activeConn.from_node_id !== -1 && activeConn.to_node_id !== -1) {
-                prev.connections[activeConn.connection_id] = activeConn;
-            }
-
-            return {
-                ...prev,
-            }
-        })
+        if (activeTool === "add_conn") {
+            setConnToAdd(activeConn);
+        } else if (activeTool === "remove_conn") {
+            setConnToRemove(activeConn);
+        }
     }, [activeConn])
 
     if (!active) {
@@ -209,9 +208,9 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
             return prev;
         })
 
-        setGameState((prev_gamestate) => {
+        setGameState((prev) => {
             return {
-                ...prev_gamestate,
+                ...prev,
             };
         });
     }
@@ -262,28 +261,32 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     function handleAcceptConnection() {
         if (!activeConn) return;
 
+        setConnToAdd(null);
+        setConnToRemove(null);
         setActiveConn(null);
         setConnContextMenu(null);
         setSelectedNodes([]);
         setoErrorConn(null);
         setGameState(prev => {
+            if (activeTool === "add_conn") {
+                prev.connections[activeConn.connection_id] = activeConn;
+            } else {
+                prev.connections = prev.connections.filter(c => !isSameConnection(c, activeConn));
+            }
             return {
-                ...prev
+                ...prev,
             }
         });
     }
 
-    function handleDeleteConnection() {
-        if (!activeConn) return;
-
+    function handleRejectConnection() {
+        setConnToAdd(null);
+        setConnToRemove(null);
         setActiveConn(null);
         setConnContextMenu(null);
         setSelectedNodes([]);
         setoErrorConn(null);
         setGameState(prev => {
-            const index = prev.connections.indexOf(activeConn);
-            delete prev.connections[index];
-
             return {
                 ...prev
             }
@@ -301,7 +304,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     }
 
     function handleMapClick(x: number, y: number) {
-        if (activeTool === "add_conn" || activeTool === "remove_node") return;
+        if (activeTool === "add_conn" || activeTool === "remove_conn" || activeTool === "remove_node") return;
         if (activeTool === "move_node") return handleMoveNode(x, y);
 
         const closeNode = gamestate.nodes.find(n => Math.sqrt(Math.pow(n.position_x - x, 2) + Math.pow(n.position_y - y, 2)) < nodeSize);
@@ -341,17 +344,19 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
             return handleRemoveNode(node);
         }
 
-        if (activeTool !== "add_conn") return;
-        setSelectedNodes(prev => {
-            let nodes;
-            if (prev.includes(node)) {
-                nodes = prev.filter(n => n !== node);
-            } else {
-                nodes = [...prev, node];
-            }
-            return nodes;
-        });
-        setoErrorConn(null);
+        if (activeTool === "add_conn" || activeTool === "remove_conn") {
+            setSelectedNodes(prev => {
+                let nodes;
+                if (prev.includes(node)) {
+                    nodes = prev.filter(n => n !== node);
+                } else {
+                    nodes = [...prev, node];
+                }
+                return nodes;
+            });
+
+            setoErrorConn(null);
+        }
     }
 
     function handleSelectTool(e: MouseEvent, tool: string) {
@@ -361,10 +366,9 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         setNodeToMove(null);
         setActiveConnPalette("Taxi");
         setoErrorConn(null);
-
-        if (activeConn) {
-            activeConn.vehicle_id = getVehicleByName(gamestate, "Taxi")?.vehicle_id!;
-        }
+        setConnToAdd(null);
+        setConnToRemove(null);
+        setActiveConn(null);
 
         if (activeTool === tool) {
             setActiveTool(null);
@@ -383,6 +387,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
 
     function handleSelectConnPalette(e: MouseEvent, name: string) {
         e.stopPropagation();
+        setoErrorConn(null);
         setActiveConnPalette(name);
         if (activeConn) {
             activeConn.vehicle_id = getVehicleByName(gamestate, name)?.vehicle_id!;
@@ -400,6 +405,8 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
         setActiveConn(null);
         setResetView((prev) => !prev);
         setBgImageBase64(null);
+        setConnToAdd(null);
+        setConnToRemove(null);
     }
 
     function handleExportMap() {
@@ -470,7 +477,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
 
     return <div className="Editor">
         <div className="MainPanel">
-            <EditorGameboard gamestate={gamestate} selectedTicket={selectedTicket} selectedNodes={selectedNodes} onClickNode={handleNodeClick} onClickMap={handleMapClick} onMoveMap={handleMapMove} onAcceptConnection={handleAcceptConnection} onDeleteConnection={handleDeleteConnection} connContextmenu={connContextMenu} nodeToMove={nodeToMove} errorConn={errorConn} resetView={resetView} bgImageBase64={bgImageBase64} nodeSize={nodeSize}></EditorGameboard>
+            <EditorGameboard gamestate={gamestate} selectedTicket={selectedTicket} selectedNodes={selectedNodes} onClickNode={handleNodeClick} onClickMap={handleMapClick} onMoveMap={handleMapMove} onAcceptConnection={handleAcceptConnection} onDeleteConnection={handleRejectConnection} connContextmenu={connContextMenu} nodeToMove={nodeToMove} errorConn={errorConn} resetView={resetView} bgImageBase64={bgImageBase64} nodeSize={nodeSize} connToAdd={connToAdd} connToRemove={connToRemove}></EditorGameboard>
         </div>
         <div className="SidePanel">
             <div className="SidePanelTop">
