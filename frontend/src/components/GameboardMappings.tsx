@@ -118,9 +118,10 @@ export interface PlayerData {
     color: string,
     x: number,
     y: number,
+    scale: number,
 }
 
-export function mapPlayers(gamestate: GameState | null, nodeSize: number): PlayerData[] {
+export function mapPlayers(gamestate: GameState | null, nodeSize: number, zoom: number): PlayerData[] {
     const filtered = gamestate?.players.map(p => p).map((player, _index) => {
         const current_node = getNode(gamestate, player.current_node);
 
@@ -128,7 +129,7 @@ export function mapPlayers(gamestate: GameState | null, nodeSize: number): Playe
             return undefined;
         }
 
-        const nudge = 0.5 * nodeSize + 10;
+        const nudge = 0.5 * nodeSize * zoom + 10;
         const color = getPlayerColor(player.name)
         const role = role_to_role_label(player.role);
 
@@ -139,6 +140,7 @@ export function mapPlayers(gamestate: GameState | null, nodeSize: number): Playe
             color,
             x: current_node.position_x + nudge,
             y: current_node.position_y - 20,
+            scale: zoom,
         };
     }).filter(data => data !== undefined) ?? [];
 
@@ -200,10 +202,10 @@ export function mapVehicles(gamestate: GameState | null): VehicleData[] {
             id: vehicle.vehicle_id,
             name: vehicle.name,
             color,
-            rect_x: 10,
-            rect_y: 10 + index * 30,
-            text_x: 40,
-            text_y: 27 + index * 30,
+            rect_x: 40,
+            rect_y: 40 + index * 30,
+            text_x: 70,
+            text_y: 57 + index * 30,
         };
     }) ?? [];
 }

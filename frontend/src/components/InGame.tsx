@@ -30,6 +30,8 @@ export default function InGame({ active, socket, playerName, setAccountBarHeader
     const [selectedTicket, setselectedTicket] = useState<Ticket | null>(null);
     const [activeTab, setActiveTab] = useState<number>(0);
     const [nodeSize, setNodeSize] = useState<number>(80);
+    const [bgImageBase64, setBgImageBase64] = useState<string | null>(null);
+    const [resetView, setResetView] = useState<boolean>(false);
 
     const mister_x_show = [4, 9, 14, 19];
 
@@ -54,6 +56,7 @@ export default function InGame({ active, socket, playerName, setAccountBarHeader
 
             setGameState((old_gamestate) => {
                 if (old_gamestate === null) {
+                    setResetView((prev) => !prev);
                     return new_gamestate
                 }
 
@@ -115,10 +118,16 @@ export default function InGame({ active, socket, playerName, setAccountBarHeader
             }
         }
 
+        function onLoadBackground(bgImageBase64: string) {
+            setBgImageBase64(bgImageBase64);
+        }
+
         socket.on('gamestate', onGameState);
+        socket.on('load_background', onLoadBackground);
 
         return () => {
             socket.off('gamestate', onGameState);
+            socket.off('load_background', onLoadBackground);
         };
     }, [socket, playerId]);
 
@@ -284,7 +293,7 @@ export default function InGame({ active, socket, playerName, setAccountBarHeader
 
     return <div className="InGame">
         <div className="MainPanel">
-            <Gameboard playerId={playerId} gamestate={gamestate} lastMisterXShowPos={lastMisterXShowPos} selectedTicket={selectedTicket} makeMove={makeMove} nodeSize={nodeSize}></Gameboard>
+            <Gameboard playerId={playerId} gamestate={gamestate} lastMisterXShowPos={lastMisterXShowPos} selectedTicket={selectedTicket} makeMove={makeMove} nodeSize={nodeSize} bgImageBase64={bgImageBase64} resetView={resetView}></Gameboard>
             <div className="GameControlButtons" hidden={!(gamestate?.info.status === "laufend" && gamestate?.info.current_round === 0)}>
                 <button
                     disabled={playerId === null}
