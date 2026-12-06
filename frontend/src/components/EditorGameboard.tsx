@@ -132,7 +132,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             {
                 // Show legend of vehicles
                 mappedVehicles.map(({ id, name, color, rect_x, rect_y, text_x, text_y }, _index) =>
-                    <VehicleLegend key={id} id={id} name={name} color={color} rect_x={rect_x} rect_y={rect_y} text_x={text_x} text_y={text_y}></VehicleLegend>
+                    <VehicleLegend key={id} name={name} color={color} rect_x={rect_x} rect_y={rect_y} text_x={text_x} text_y={text_y}></VehicleLegend>
                 )
             }
         </svg>
