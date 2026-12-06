@@ -134,6 +134,7 @@ export namespace Root {
     "switch_to_game": (...args: [...[start: StartGame], ack?: (...args: unknown[]) => void]) => void;
   }
   export interface ServerToClientEvents {
+    "error": (...args: [...[string], ack?: (...args: unknown[]) => void]) => void;
     "gamestate": (...args: [...[GameState], ack?: (...args: unknown[]) => void]) => void;
     "import_map": (...args: [...[ExportedMap], ack?: (...args: unknown[]) => void]) => void;
     "load_background": (...args: [...[string], ack?: (...args: unknown[]) => void]) => void;

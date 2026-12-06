@@ -5,16 +5,17 @@ import { getNextConnectionId, getNextNodeId, getNextNodeNumber, getNode, getVehi
 import { EditorTools } from "./EditorTools";
 import EditorFilters from "./EditorFilters";
 import Chat from "./Chat";
-import { type PopupSetter } from "./PopupList";
+import type { PopupMessageDate } from "./PopupMessage";
+import { successPopup } from "./PopupList";
 
 type EditorProps = {
     active: boolean,
     socket: any,
     playerName: string,
-    setPopupList: PopupSetter,
+    addPopup: (popup: PopupMessageDate) => void,
 }
 
-export default function Editor({ active, socket, playerName }: EditorProps) {
+export default function Editor({ active, socket, playerName, addPopup }: EditorProps) {
     const [gamestateHistory, setGameStateHistory] = useState<GameState[]>([]);
     const [historyIndex, setHistoryIndex] = useState<number>(-1);
     const [gamestate, setGameState] = useState<GameState>(defaultEditorGameState());
@@ -54,6 +55,7 @@ export default function Editor({ active, socket, playerName }: EditorProps) {
     useEffect(() => {
         function onImport(map: ExportedMap) {
             console.log(`Karte ${map.name} erfolgreich importiert`);
+            addPopup(successPopup(`Karte ${map.name} erfolgreich importiert`, 2000))
             handleResetEditor();
             setmapName(map.name);
             setGameState(prev => {

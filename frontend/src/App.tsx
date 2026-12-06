@@ -8,7 +8,7 @@ import LandingPage from './components/LandingPage.tsx';
 import AccountBarIcon from './assets/icon_search.svg?react'
 import { getPlayerColor } from './components/PlayerColors.tsx';
 import Editor from './components/Editor.tsx';
-import PopupList from './components/PopupList.tsx';
+import PopupList, { errorPopup } from './components/PopupList.tsx';
 import type { PopupMessageDate } from './components/PopupMessage.tsx';
 
 export const socket = io(undefined, { autoConnect: false }); // Infer URL from window.location
@@ -40,6 +40,7 @@ function App() {
     }
 
     function onError(error: string) {
+      setPopupList((prev) => [...prev, errorPopup(error, 4000)]);
       console.error(`${error}`);
     }
 
@@ -201,14 +202,14 @@ function App() {
       handleRoomCreate={handleRoomCreate}
       handleRoomDelete={handleRoomDelete}
       handleSwitchToEditor={handleSwitchToEditor}
-      setPopupList={setPopupList} />
+      addPopup={(popup) => setPopupList((prev) => [...prev, popup])} />
 
     {/*Map Editor mit eigenem Chat*/}
     <Editor
       active={isLoggedIn && current_room === null && isEditor}
       socket={socket}
       playerName={playerName}
-      setPopupList={setPopupList} />
+      addPopup={(popup) => setPopupList((prev) => [...prev, popup])} />
 
     {/*Raum mit eigenem Chat*/}
     <InGame
@@ -219,7 +220,7 @@ function App() {
       gameId={current_room}
       playerId={playerId}
       handleReturnToLobby={handleReturnToLobby}
-      setPopupList={setPopupList}
+      addPopup={(popup) => setPopupList((prev) => [...prev, popup])}
     />
 
     <PopupList popupList={popupList} setPopupList={setPopupList}></PopupList>
