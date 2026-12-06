@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, type MouseEvent } from 'react'
-import type { GameState, Player, Ticket, Vehicle } from '../interfaces.ts'
+import type { Connection, GameState, Player, Ticket, Vehicle } from '../interfaces.ts'
 import { NodeState } from './NodeState.tsx';
-import { getNode, getNodeStates, getPlayerPerspective } from './GameStateHelpers.tsx';
+import { getNode, getNodeStates, getPlayerPerspective, isSameConnection } from './GameStateHelpers.tsx';
 import Mapnode from './Mapnode.tsx';
 import ConnContextMenu from './ConnContextMenu.tsx';
 import Error from '../assets/tools/error.svg?react'
@@ -20,6 +20,8 @@ type EditorGameboardProps = {
     resetView: boolean,
     bgImageBase64: string | null,
     nodeSize: number,
+    connToAdd: Connection | null,
+    connToRemove: Connection | null,
     onClickNode: (node_id: number) => void,
     onClickMap: (mapX: number, mapY: number) => void,
     onMoveMap: (mapX: number, mapY: number) => void,
@@ -27,7 +29,7 @@ type EditorGameboardProps = {
     onDeleteConnection: () => void,
 }
 
-export default function EditorGameboard({ gamestate, selectedTicket, selectedNodes, connContextmenu, nodeToMove, errorConn, resetView, bgImageBase64, nodeSize, onClickNode, onClickMap, onMoveMap, onAcceptConnection, onDeleteConnection }: EditorGameboardProps) {
+export default function EditorGameboard({ gamestate, selectedTicket, selectedNodes, connContextmenu, nodeToMove, errorConn, resetView, bgImageBase64, nodeSize, connToAdd, connToRemove, onClickNode, onClickMap, onMoveMap, onAcceptConnection, onDeleteConnection }: EditorGameboardProps) {
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
     const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -52,15 +54,35 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
         const new_node_states = getNodeStates(perspective, gamestate, selectedTicket);
         setNodeStates(new_node_states);
 
-    }, [gamestate, selectedTicket])
+    }, [gamestate, selectedNodes, selectedTicket])
 
     useEffect(() => {
-        setMappedConnections(mapConnections(gamestate, selectedTicket));
-        setMappedNodes(mapNodes(gamestate, editorPlayer.player_id, nodeStates, selectedNodes));
-        setMappedPlayers(mapPlayers(gamestate, nodeSize));
-        setMappedVehicles(mapVehicles(gamestate));
+        const tempGamestate = { ...gamestate };
+        let restoreIndex = -1;
+        if (connToAdd) {
+            tempGamestate.connections[connToAdd.connection_id] = { ...connToAdd };
+        }
+        if (connToRemove) {
+            restoreIndex = tempGamestate.connections.findIndex(c => isSameConnection(c, connToRemove));
+            if (restoreIndex !== -1) {
+                delete tempGamestate.connections[restoreIndex];
+            }
+        }
 
-    }, [nodeStates])
+        setMappedConnections(mapConnections(tempGamestate, selectedTicket));
+        setMappedNodes(mapNodes(tempGamestate, editorPlayer.player_id, nodeStates, selectedNodes));
+        setMappedPlayers(mapPlayers(tempGamestate, nodeSize));
+        setMappedVehicles(mapVehicles(tempGamestate));
+
+        if (connToAdd) {
+            delete tempGamestate.connections[connToAdd.connection_id];
+        }
+        if (connToRemove) {
+            if (restoreIndex !== -1) {
+                tempGamestate.connections[restoreIndex] = { ...connToRemove };
+            }
+        }
+    }, [nodeStates, connToAdd, connToRemove])
 
     useEffect(() => {
         const handleWheel = (e: WheelEvent) => {
