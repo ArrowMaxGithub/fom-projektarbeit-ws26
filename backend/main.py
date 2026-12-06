@@ -81,7 +81,7 @@ async def guarded_query(sid, QueryFn):
         print(f"Transaction aborted. Reason: {reason}")
         await sio.emit(
             event="error",
-            data=f"Error: {reason}",
+            data=f"{reason}",
             to=sid,  # Send error back to calling client
         )
 
@@ -167,6 +167,7 @@ sio.register_emit("lobby", list[GameInfo], namespace="/")
 sio.register_emit("gamestate", GameState, namespace="/")
 sio.register_emit("import_map", ExportedMap, namespace="/")
 sio.register_emit("load_background", bytes, namespace="/")
+sio.register_emit("error", str, namespace="/")
 
 # Auto-generate asyncapi.json on server start from pydantic-models.
 # Needs to be called at the end of the file after all Socket.IO events.

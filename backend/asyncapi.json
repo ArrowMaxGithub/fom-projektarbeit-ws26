@@ -21,6 +21,14 @@
         }
       }
     },
+    "op_error_send_root_c06b1f4bfeafee51_channel": {
+      "address": "/",
+      "messages": {
+        "op_error_send_root_c06b1f4bfeafee51_message": {
+          "$ref": "#/components/messages/op_error_send_root_c06b1f4bfeafee51_message"
+        }
+      }
+    },
     "op_export_map_receive_root_3d49fa39344f15f8_channel": {
       "address": "/",
       "messages": {
@@ -151,6 +159,21 @@
       "messages": [
         {
           "$ref": "#/channels/op_choose_role_receive_root_547aafb7a7a63308_channel/messages/op_choose_role_receive_root_547aafb7a7a63308_message"
+        }
+      ],
+      "x-pydantic-socketio": {
+        "ack": "unspecified"
+      }
+    },
+    "op_error_send_root_c06b1f4bfeafee51": {
+      "summary": "Send error (/)",
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/op_error_send_root_c06b1f4bfeafee51_channel"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/op_error_send_root_c06b1f4bfeafee51_channel/messages/op_error_send_root_c06b1f4bfeafee51_message"
         }
       ],
       "x-pydantic-socketio": {
@@ -432,6 +455,22 @@
               ],
               "title": "ChooseRole",
               "type": "object"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "op_error_send_root_c06b1f4bfeafee51_message": {
+        "name": "error",
+        "x-pydantic-socketio": {
+          "event": "error"
+        },
+        "payload": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string"
             }
           ],
           "minItems": 1,

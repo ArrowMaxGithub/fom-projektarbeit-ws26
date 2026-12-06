@@ -8,7 +8,7 @@ import TicketButton from './TicketButton.tsx';
 import LobbyInfos from './LobbyInfos.tsx';
 import MisterXHistory from './MisterXHistory.tsx';
 import Chat from './Chat.tsx';
-import { type PopupSetter } from './PopupList.tsx';
+import type { PopupMessageDate } from './PopupMessage.tsx';
 
 type InGameProps = {
     active: boolean,
@@ -17,10 +17,10 @@ type InGameProps = {
     gameId: number | null,
     playerId: number | null,
     setAccountBarHeader: (value: string) => void,
-    setPopupList: PopupSetter,
+    addPopup: (popup: PopupMessageDate) => void,
 }
 
-export default function InGame({ active, socket, playerName, setAccountBarHeader, playerId }: InGameProps) {
+export default function InGame({ active, socket, playerName, playerId, setAccountBarHeader, addPopup }: InGameProps) {
     const [gamestate, setGameState] = useState<GameState | null>(null);
     const [lastMisterXShowPos, setLastMisterXShowPos] = useState<number | null>(null);
     const [revealedPositions, setRevealedPositions] = useState<Record<number, number>>({});
