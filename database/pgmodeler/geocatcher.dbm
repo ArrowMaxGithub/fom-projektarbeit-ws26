@@ -5,7 +5,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 -->
 <dbmodel pgmodeler-ver="1.2.3" use-changelog="false" max-obj-count="21"
 	 gen-disabled-objs-code="false" show-sys-schemas-rects="true"
-	 last-position="105,-21" last-zoom="1.05" scene-rect="-20,-20,1616.45,1114.72"
+	 last-position="0,-22" last-zoom="1.1" scene-rect="-20,-20,1616.45,1114.72"
 	 default-schema="public" default-owner="postgres"
 	 layers="Default layer"
 	 active-layers="0"
@@ -270,12 +270,12 @@ OR
 		<object name="partie_fk" index="1"/>
 	</customidxs></table>
 
-<table name="karte" layers="0" collapse-mode="1" max-obj-count="7" z-value="0">
+<table name="karte" layers="0" collapse-mode="1" max-obj-count="8" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<tag name="karte_und_verkehrsnetz"/>
 	<position x="680" y="0"/>
-	<column name="id"
+	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="integer" length="0"/>
 	</column>
@@ -303,7 +303,19 @@ OR
 	<constraint name="karte_pk" type="pk-constr" table="public.karte">
 		<columns names="id" ref-type="src-columns"/>
 	</constraint>
-</table>
+	<constraint name="karte_name_laenge" type="ck-constr" table="public.karte">
+			<expression> <![CDATA[LENGTH(name) <= 20 AND LENGTH(name) > 0]]> </expression>
+	</constraint>
+	<constraint name="karte_name_zeichensatz" type="ck-constr" table="public.karte">
+			<expression> <![CDATA[name ~ '^[a-zA-Z0-9äöüÄÖÜ\-]+$']]> </expression>
+	</constraint>
+
+	<customidxs object-type="column">
+		<object name="id_hintergrund" index="5"/>
+	</customidxs>
+	<customidxs object-type="constraint">
+		<object name="hintergrund_fk" index="4"/>
+	</customidxs></table>
 
 <table name="knoten" layers="0" collapse-mode="1" max-obj-count="6" z-value="0">
 	<schema name="public"/>
@@ -758,11 +770,11 @@ OR
 	<columns names="id_partie,reihenfolge" ref-type="src-columns"/>
 </constraint>
 
-<table name="hintergrund" layers="0" collapse-mode="2" max-obj-count="2" z-value="0">
+<table name="hintergrund" layers="0" collapse-mode="1" max-obj-count="2" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<tag name="karte_und_verkehrsnetz"/>
-	<position x="1300" y="20"/>
+	<position x="1320" y="20"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="integer" length="0"/>

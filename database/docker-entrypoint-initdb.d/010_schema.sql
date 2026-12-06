@@ -174,16 +174,17 @@ CREATE TABLE public.karte (
     hoehe real NOT NULL,
     id_hintergrund integer DEFAULT NULL,
 
-    CONSTRAINT karte_pk PRIMARY KEY (id),
+    CONSTRAINT unq_karte_name_und_version UNIQUE (name,version),
 
-    CONSTRAINT unq_karte_name_und_version
-        UNIQUE (name,version),
+	CONSTRAINT chk_karte_version CHECK (version > 0),
 
-    CONSTRAINT chk_karte_version
-        CHECK (version > 0),
+	CONSTRAINT chk_karte_breite_und_hoehe CHECK (breite > 0 AND hoehe > 0),
 
-    CONSTRAINT chk_karte_breite_und_hoehe
-        CHECK (breite > 0 AND hoehe > 0)
+	CONSTRAINT karte_pk PRIMARY KEY (id),
+
+	CONSTRAINT karte_name_laenge CHECK (LENGTH(name) <= 20 AND LENGTH(name) > 0),
+
+	CONSTRAINT karte_name_zeichensatz CHECK (name ~ '^[a-zA-Z0-9äöüÄÖÜ\-]+$')
 );
 
 ALTER TABLE public.karte 
