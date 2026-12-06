@@ -197,6 +197,16 @@ class RoomLeaveQuery(Query):
                 """
             ).fetchone()
             self.room_deleted = row is not None
+
+            cursor.execute(
+                t"""
+                    DELETE FROM teilnehmer
+                    WHERE id_benutzer = {user_id}
+                    AND id_partie = {room_id}
+                    AND aktiv = FALSE;
+                """
+            )
+
             self.game_infos = get_game_infos(cursor)
             self.gamestate = get_gamestate(cursor, room_id)
             (
