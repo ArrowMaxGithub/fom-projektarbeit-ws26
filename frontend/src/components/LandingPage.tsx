@@ -15,52 +15,104 @@ export default function LandingPage({ active, playerName, handleNameChange, hand
 
     return <div className="LandingPage">
 
-        <header className="AccountBar">
-            <div className="AccountBarLogo">
-                <Logo />
-                <span>GeoCatcher</span>
-            </div>
+        <div className="LandingIntro">
 
-            <GameRules />
-        </header>
-
-        <div className="LandingHero">
-
-            <div className="LandingDescription">
-
-                <h1>Willkommen bei<br />GeoCatcher.</h1>
-
-                <h3>Eine Vorfolgungsjagd in deiner Stadt!</h3>
-
-                <p>
-                    Erstelle deine eigene Karte oder wähle eine unter den bereits erstellten Karten.
-                    Schlüpfe in die Rolle eines Detektivs oder entkomme als Mister X deinen Verfolgern.
-                    Plane deine Spielzüge und trickse deine Gegner aus.
-                </p>
-            </div>
-
-            <div className="LandingPlay">
-
-                <div className="LandingPreview">
-                    <span>Gameplay-Vorschau</span>
+            <header className="AccountBar">
+                <div className="AccountBarLogo">
+                    <Logo />
+                    <span>GeoCatcher</span>
                 </div>
 
-                <h2>Bereit für die Jagd?</h2>
+                <GameRules />
+            </header>
 
-                <form onSubmit={(event) => {
-                    event.preventDefault();
-                    handleLogin();
-                }}>
-                    <input
-                        value={playerName}
-                        onChange={(event) =>
-                            handleNameChange(event.target.value)
-                        }
-                        placeholder="Benutzername"
-                    />
-                    <button type="submit">Jetzt spielen</button>
-                </form>
+            <div className="LandingHero">
+
+                <div className="LandingDescription">
+
+                    <h1>Willkommen bei<br />GeoCatcher.</h1>
+
+                    <h3>Eine Vorfolgungsjagd in deiner Stadt!</h3>
+
+                    <p>
+                        Erstelle deine eigene Karte oder wähle eine unter den bereits erstellten Karten.
+                        Schlüpfe in die Rolle eines Detektivs oder entkomme als Mister X deinen Verfolgern.
+                        Plane deine Spielzüge und trickse deine Gegner aus.
+                    </p>
+                </div>
+
+                <div className="LandingPlay">
+
+                    <div className="LandingPreview">
+                        <span>Gameplay-Vorschau</span>
+                    </div>
+
+                    <h2>Bereit für die Jagd?</h2>
+
+                    <form onSubmit={(event) => {
+                        event.preventDefault();
+                        handleLogin();
+                    }}>
+                        <input
+                            value={playerName}
+                            onChange={(event) =>
+                                handleNameChange(event.target.value)
+                            }
+                            placeholder="Benutzername"
+                        />
+                        <button type="submit">Jetzt spielen</button>
+                    </form>
+                </div>
             </div>
+
+            <a className="LandingFeatureLink" href="#features">
+                Entdecke die Spielmechaniken ↓
+            </a>
+
+        </div>
+
+        <div className="LandingFeatures" id="features">
+
+            <div className="LandingFeature">
+                <div className="LandingPreview">
+                    Bild / GIF
+                </div>
+                <div>
+                    <h2>Tickets und Verbindungen</h2>
+                    <p>Verwende deine Tickets geschickt und plane deine nächsten Spielzüge. Entdecke das Verkehrsnetz aus Taxi-, Bus- und U-Bahn-Verbindungen.</p>
+                </div>
+            </div>
+
+            <div className="LandingFeature">
+                <div className="LandingPreview">
+                    Bild / GIF
+                </div>
+                <div>
+                    <h2>Aufdeckung von Mister X</h2>
+                    <p>Nutze als Detektiv seine zuletzt bekannte Position und verfolge seine Zughistorie, um ihn einzukesseln und zu fangen.</p>
+                </div>
+            </div>
+
+            <div className="LandingFeature">
+                <div className="LandingPreview">
+                    Bild / GIF
+                </div>
+                <div>
+                    <h2>Karteneditor</h2>
+                    <p>Lade einen beliebigen Kartenabschnitt hoch, setze Knotenpunkte und ziehe Verbindungen. Erstelle damit dein eigenes Spielbrett!</p>
+                </div>
+            </div>
+
+            <div className="LandingFeature">
+                <div className="LandingPreview">
+                    Bild / GIF
+                </div>
+                <div>
+                    <h2>Raumerstellung und Chat</h2>
+                    <p>Erstelle Räume und spiele eine Partie mit bis zu 6 Freunden. Verfolge bereits laufenden Partien mit und tausche dich im Chat aus.</p>
+                </div>
+            </div>
+
         </div>
     </div>
 }
