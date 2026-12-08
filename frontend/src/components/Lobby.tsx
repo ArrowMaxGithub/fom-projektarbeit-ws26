@@ -8,10 +8,12 @@ type LobbyProps = {
     playerName: string,
     rooms: GameInfo[],
     handleRoomJoin: (room_id: number) => void;
+    handleRoomCreate: () => void;
+    handleRoomDelete: (room_id: number) => void;
     handleSwitchToEditor: () => void;
 }
 
-export default function Lobby({ active, socket, playerName, rooms, handleRoomJoin, handleSwitchToEditor }: LobbyProps) {
+export default function Lobby({ active, socket, playerName, rooms, handleRoomJoin, handleRoomCreate, handleRoomDelete, handleSwitchToEditor }: LobbyProps) {
 
     if (!active) {
         return null
@@ -20,13 +22,13 @@ export default function Lobby({ active, socket, playerName, rooms, handleRoomJoi
     return <div className="Lobby">
         <div className="MainPanel">
             <h1>Aktuelle Spielräume</h1>
-            <button disabled> Raum erstellen</button>
+            <button onClick={() => handleRoomCreate()}> Raum erstellen</button>
             <button onClick={() => handleSwitchToEditor()}>Neue Karte anlegen</button>
 
             <ul className="LobbyGameList">
                 {
                     rooms.map((info, index) =>
-                        <LobbyGame key={index} info={info} onClick={() => handleRoomJoin(info.room_id)} />)
+                        <LobbyGame key={index} info={info} playerName={playerName} onClick={() => handleRoomJoin(info.room_id)} onDelete={() => handleRoomDelete(info.room_id)} />)
                 }
             </ul>
         </div>

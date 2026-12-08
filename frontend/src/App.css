@@ -241,6 +241,20 @@ hr {
     display: flex;
   }
 
+  .RoomEditor {
+    display: flex;
+    flex-direction: column;
+    allign-items: flex-start;
+    gap: 10px;
+
+    label {
+      display: flex;
+      flex-direction: column;
+      allign-items: flex-start;
+      gap: 4px;
+    }
+  }
+
   .SidepanelTabs {
     display: flex;
     gap: 0.5em;

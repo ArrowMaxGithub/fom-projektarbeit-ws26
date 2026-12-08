@@ -2,15 +2,17 @@ import type { GameInfo } from "../interfaces";
 
 type LobbyGameProps = {
     info: GameInfo,
+    playerName: string,
     onClick: () => void;
+    onDelete: () => void;
 }
 
-export default function LobbyGame({ info, onClick }: LobbyGameProps) {
+export default function LobbyGame({ info, playerName, onClick, onDelete }: LobbyGameProps) {
     let map_label = `Karte: ${info.map_name}`;
 
     let player_label = "";
     if (info.status === "laufend" || info.status === "lobby") {
-        player_label = `Spieler: ${info.players} von 6`;
+        player_label = `Spieler: ${info.players} von ${info.max_players}`;
     };
 
     let status_label;
@@ -36,12 +38,12 @@ export default function LobbyGame({ info, onClick }: LobbyGameProps) {
                 <h2>Ersteller: {info.creator_name}</h2>
                 <h3>{map_label}</h3>
             </div>
-            <button onClick={onClick}>Beitreten</button>
+            <button disabled ={info.status === "beendet" || info.status === "abgebrochen"} onClick={onClick}>Beitreten</button>
         </div>
         <div className="RoomStatus">
             <h1>{status_label}</h1>
             <h2>{player_label}</h2>
-            {info.status === "lobby" && (<button disabled>Löschen</button>)}
+            <button disabled={info.creator_name !== playerName} onClick={() => confirm("Möchten Sie diesen Raum wirklich löschen?") && onDelete()}>Löschen</button>
         </div>
     </div>
 }

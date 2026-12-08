@@ -59,6 +59,7 @@ export interface Vehicle {
 export interface GameInfo {
   room_id: number;
   creator_name: string;
+  map_id: number;
   map_name: string;
   map_dimensions: number[];
   status: Status;
@@ -66,6 +67,7 @@ export interface GameInfo {
   current_phase: Phase | null;
   end_cause: EndCause | null;
   players: number | null;
+  max_players: number;
 }
 export interface GameState {
   info: GameInfo;
@@ -100,6 +102,12 @@ export interface Move {
   to_node: number;
   ticket: Ticket | null;
 }
+export interface RoomSettings {
+  player_id: number;
+  game_id: number;
+  map_id: number;
+  max_players: number;
+}
 export interface StartGame {
   player_id: number;
   game_id: number;
@@ -111,13 +119,18 @@ export namespace Root {
     "choose_role": (...args: [...[choice: ChooseRole], ack?: (...args: unknown[]) => void]) => void;
     "export_map": (...args: [...[exported_map: ExportedMap], ack?: (...args: unknown[]) => void]) => void;
     "import_map": (...args: [...[map_name: string], ack?: (...args: unknown[]) => void]) => void;
+    "list_maps": (...args: [...[], ack?: (...args: unknown[]) => void]) => void;
     "login": (...args: [...[player_name: string], ack?: (...args: unknown[]) => void]) => void;
     "logout": (...args: [...[player_id: number], ack?: (...args: unknown[]) => void]) => void;
     "move": (...args: [...[move: Move], ack?: (...args: unknown[]) => void]) => void;
     "reset_database": (...args: [...[], ack?: (...args: unknown[]) => void]) => void;
+    "room_create": (...args: [...[player_id: number], ack?: (...args: unknown[]) => void]) => void;
+    "room_delete": (...args: [...[player_id: number, room_id: number], ack?: (...args: unknown[]) => void]) => void;
     "room_join": (...args: [...[player_id: number, room_id: number], ack?: (...args: unknown[]) => void]) => void;
     "room_leave": (...args: [...[player_id: number, room_id: number], ack?: (...args: unknown[]) => void]) => void;
+    "room_settings": (...args: [...[settings: RoomSettings], ack?: (...args: unknown[]) => void]) => void;
     "start_game": (...args: [...[start: StartGame], ack?: (...args: unknown[]) => void]) => void;
+    "switch_to_game": (...args: [...[start: StartGame], ack?: (...args: unknown[]) => void]) => void;
   }
   export interface ServerToClientEvents {
     "gamestate": (...args: [...[GameState], ack?: (...args: unknown[]) => void]) => void;

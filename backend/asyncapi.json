@@ -53,6 +53,14 @@
         }
       }
     },
+    "op_list_maps_receive_root_5f7937a98dd57e4c_channel": {
+      "address": "/",
+      "messages": {
+        "op_list_maps_receive_root_5f7937a98dd57e4c_message": {
+          "$ref": "#/components/messages/op_list_maps_receive_root_5f7937a98dd57e4c_message"
+        }
+      }
+    },
     "op_lobby_send_root_2d2ded8990480b7a_channel": {
       "address": "/",
       "messages": {
@@ -93,6 +101,22 @@
         }
       }
     },
+    "op_room_create_receive_root_ae60c221762ffdc9_channel": {
+      "address": "/",
+      "messages": {
+        "op_room_create_receive_root_ae60c221762ffdc9_message": {
+          "$ref": "#/components/messages/op_room_create_receive_root_ae60c221762ffdc9_message"
+        }
+      }
+    },
+    "op_room_delete_receive_root_80f7a2a76fb70b10_channel": {
+      "address": "/",
+      "messages": {
+        "op_room_delete_receive_root_80f7a2a76fb70b10_message": {
+          "$ref": "#/components/messages/op_room_delete_receive_root_80f7a2a76fb70b10_message"
+        }
+      }
+    },
     "op_room_join_receive_root_482dc0317868e5a4_channel": {
       "address": "/",
       "messages": {
@@ -109,11 +133,27 @@
         }
       }
     },
+    "op_room_settings_receive_root_3a80f80ac89a8160_channel": {
+      "address": "/",
+      "messages": {
+        "op_room_settings_receive_root_3a80f80ac89a8160_message": {
+          "$ref": "#/components/messages/op_room_settings_receive_root_3a80f80ac89a8160_message"
+        }
+      }
+    },
     "op_start_game_receive_root_cc45838fc42ea17d_channel": {
       "address": "/",
       "messages": {
         "op_start_game_receive_root_cc45838fc42ea17d_message": {
           "$ref": "#/components/messages/op_start_game_receive_root_cc45838fc42ea17d_message"
+        }
+      }
+    },
+    "op_switch_to_game_receive_root_6edb9c9afa07dd80_channel": {
+      "address": "/",
+      "messages": {
+        "op_switch_to_game_receive_root_6edb9c9afa07dd80_message": {
+          "$ref": "#/components/messages/op_switch_to_game_receive_root_6edb9c9afa07dd80_message"
         }
       }
     }
@@ -209,6 +249,21 @@
         "ack": "unspecified"
       }
     },
+    "op_list_maps_receive_root_5f7937a98dd57e4c": {
+      "summary": "Receive list_maps (/)",
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/op_list_maps_receive_root_5f7937a98dd57e4c_channel"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/op_list_maps_receive_root_5f7937a98dd57e4c_channel/messages/op_list_maps_receive_root_5f7937a98dd57e4c_message"
+        }
+      ],
+      "x-pydantic-socketio": {
+        "ack": "unspecified"
+      }
+    },
     "op_lobby_send_root_2d2ded8990480b7a": {
       "summary": "Send lobby (/)",
       "action": "send",
@@ -284,6 +339,36 @@
         "ack": "unspecified"
       }
     },
+    "op_room_create_receive_root_ae60c221762ffdc9": {
+      "summary": "Receive room_create (/)",
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/op_room_create_receive_root_ae60c221762ffdc9_channel"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/op_room_create_receive_root_ae60c221762ffdc9_channel/messages/op_room_create_receive_root_ae60c221762ffdc9_message"
+        }
+      ],
+      "x-pydantic-socketio": {
+        "ack": "unspecified"
+      }
+    },
+    "op_room_delete_receive_root_80f7a2a76fb70b10": {
+      "summary": "Receive room_delete (/)",
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/op_room_delete_receive_root_80f7a2a76fb70b10_channel"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/op_room_delete_receive_root_80f7a2a76fb70b10_channel/messages/op_room_delete_receive_root_80f7a2a76fb70b10_message"
+        }
+      ],
+      "x-pydantic-socketio": {
+        "ack": "unspecified"
+      }
+    },
     "op_room_join_receive_root_482dc0317868e5a4": {
       "summary": "Receive room_join (/)",
       "action": "receive",
@@ -314,6 +399,21 @@
         "ack": "unspecified"
       }
     },
+    "op_room_settings_receive_root_3a80f80ac89a8160": {
+      "summary": "Receive room_settings (/)",
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/op_room_settings_receive_root_3a80f80ac89a8160_channel"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/op_room_settings_receive_root_3a80f80ac89a8160_channel/messages/op_room_settings_receive_root_3a80f80ac89a8160_message"
+        }
+      ],
+      "x-pydantic-socketio": {
+        "ack": "unspecified"
+      }
+    },
     "op_start_game_receive_root_cc45838fc42ea17d": {
       "summary": "Receive start_game (/)",
       "action": "receive",
@@ -323,6 +423,21 @@
       "messages": [
         {
           "$ref": "#/channels/op_start_game_receive_root_cc45838fc42ea17d_channel/messages/op_start_game_receive_root_cc45838fc42ea17d_message"
+        }
+      ],
+      "x-pydantic-socketio": {
+        "ack": "unspecified"
+      }
+    },
+    "op_switch_to_game_receive_root_6edb9c9afa07dd80": {
+      "summary": "Receive switch_to_game (/)",
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/op_switch_to_game_receive_root_6edb9c9afa07dd80_channel"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/op_switch_to_game_receive_root_6edb9c9afa07dd80_channel/messages/op_switch_to_game_receive_root_6edb9c9afa07dd80_message"
         }
       ],
       "x-pydantic-socketio": {
@@ -649,6 +764,18 @@
           "maxItems": 1
         }
       },
+      "op_list_maps_receive_root_5f7937a98dd57e4c_message": {
+        "name": "list_maps",
+        "x-pydantic-socketio": {
+          "event": "list_maps"
+        },
+        "payload": {
+          "type": "array",
+          "prefixItems": [],
+          "minItems": 0,
+          "maxItems": 0
+        }
+      },
       "op_lobby_send_root_2d2ded8990480b7a_message": {
         "name": "lobby",
         "x-pydantic-socketio": {
@@ -779,6 +906,54 @@
           "maxItems": 0
         }
       },
+      "op_room_create_receive_root_ae60c221762ffdc9_message": {
+        "name": "room_create",
+        "x-pydantic-socketio": {
+          "event": "room_create",
+          "arguments": [
+            {
+              "name": "player_id"
+            }
+          ]
+        },
+        "payload": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "op_room_delete_receive_root_80f7a2a76fb70b10_message": {
+        "name": "room_delete",
+        "x-pydantic-socketio": {
+          "event": "room_delete",
+          "arguments": [
+            {
+              "name": "player_id"
+            },
+            {
+              "name": "room_id"
+            }
+          ]
+        },
+        "payload": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
       "op_room_join_receive_root_482dc0317868e5a4_message": {
         "name": "room_join",
         "x-pydantic-socketio": {
@@ -833,10 +1008,92 @@
           "maxItems": 2
         }
       },
+      "op_room_settings_receive_root_3a80f80ac89a8160_message": {
+        "name": "room_settings",
+        "x-pydantic-socketio": {
+          "event": "room_settings",
+          "arguments": [
+            {
+              "name": "settings"
+            }
+          ]
+        },
+        "payload": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "properties": {
+                "player_id": {
+                  "title": "Player Id",
+                  "type": "integer"
+                },
+                "game_id": {
+                  "title": "Game Id",
+                  "type": "integer"
+                },
+                "map_id": {
+                  "title": "Map Id",
+                  "type": "integer"
+                },
+                "max_players": {
+                  "title": "Max Players",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "player_id",
+                "game_id",
+                "map_id",
+                "max_players"
+              ],
+              "title": "RoomSettings",
+              "type": "object"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
       "op_start_game_receive_root_cc45838fc42ea17d_message": {
         "name": "start_game",
         "x-pydantic-socketio": {
           "event": "start_game",
+          "arguments": [
+            {
+              "name": "start"
+            }
+          ]
+        },
+        "payload": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "properties": {
+                "player_id": {
+                  "title": "Player Id",
+                  "type": "integer"
+                },
+                "game_id": {
+                  "title": "Game Id",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "player_id",
+                "game_id"
+              ],
+              "title": "StartGame",
+              "type": "object"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "op_switch_to_game_receive_root_6edb9c9afa07dd80_message": {
+        "name": "switch_to_game",
+        "x-pydantic-socketio": {
+          "event": "switch_to_game",
           "arguments": [
             {
               "name": "start"
@@ -1018,6 +1275,10 @@
             "title": "Creator Name",
             "type": "string"
           },
+          "map_id": {
+            "title": "Map Id",
+            "type": "integer"
+          },
           "map_name": {
             "title": "Map Name",
             "type": "string"
@@ -1073,18 +1334,24 @@
               }
             ],
             "title": "Players"
+          },
+          "max_players": {
+            "title": "Max Players",
+            "type": "integer"
           }
         },
         "required": [
           "room_id",
           "creator_name",
+          "map_id",
           "map_name",
           "map_dimensions",
           "status",
           "current_round",
           "current_phase",
           "end_cause",
-          "players"
+          "players",
+          "max_players"
         ],
         "title": "GameInfo",
         "type": "object"
@@ -1382,6 +1649,10 @@
             "title": "Creator Name",
             "type": "string"
           },
+          "map_id": {
+            "title": "Map Id",
+            "type": "integer"
+          },
           "map_name": {
             "title": "Map Name",
             "type": "string"
@@ -1437,18 +1708,24 @@
               }
             ],
             "title": "Players"
+          },
+          "max_players": {
+            "title": "Max Players",
+            "type": "integer"
           }
         },
         "required": [
           "room_id",
           "creator_name",
+          "map_id",
           "map_name",
           "map_dimensions",
           "status",
           "current_round",
           "current_phase",
           "end_cause",
-          "players"
+          "players",
+          "max_players"
         ],
         "title": "GameInfo",
         "type": "object"

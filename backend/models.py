@@ -46,6 +46,7 @@ class PlayerType(Enum):
 class GameInfo(BaseModel):
     room_id: int
     creator_name: str
+    map_id: int
     map_name: str
     map_dimensions: list[int]
     status: Status
@@ -53,7 +54,7 @@ class GameInfo(BaseModel):
     current_phase: Phase | None  # None for Phase.Open | Phase.Starting
     end_cause: EndCause | None
     players: int | None  # None for Phase.Ended
-
+    max_players: int
 
 class MapNode(BaseModel):
     node_id: int
@@ -302,3 +303,9 @@ class ExportedMap(BaseModel):
     nodes: list[MapNode]
     connections: list[Connection]
     vehicles: list[Vehicle]
+
+class RoomSettings(BaseModel):
+    player_id: int
+    game_id: int
+    map_id: int
+    max_players: int

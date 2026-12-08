@@ -202,13 +202,15 @@ export function defaultEditorGameState(): GameState {
         info: {
             room_id: 0,
             creator_name: "",
+            map_id: 0,
             map_name: "",
             map_dimensions: [],
             status: "lobby",
             current_round: 1,
             current_phase: "mister_x",
             end_cause: null,
-            players: 1
+            players: 1,
+            max_players: 6
         },
         active_player: 1,
         players: [editorPlayer],
