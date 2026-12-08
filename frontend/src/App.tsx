@@ -17,7 +17,8 @@ function App() {
   // React states which are affected by UI event handlers
   const [popupList, setPopupList] = useState<PopupMessageDate[]>([]);
   const [isConnected, setIsConnected] = useState(socket.connected);
-  const [playerName, setPlayerName] = useState<string>("Matthias");
+  const [playerName, setPlayerName] = useState<string | null>(null);
+  const [randomName, setRandomName] = useState<string>(randomDetectiveName());
   const [userId, setUserId] = useState<number | null>(null);
   const [playerId, setPlayerId] = useState<number | null>(null);
   const [rooms, setRooms] = useState<Array<GameInfo>>([]);
@@ -85,10 +86,12 @@ function App() {
 
   // These event handlers are used by the client directly, e.g. as onClick UI handlers
   function handleLogin() {
+    setPlayerName((prev) => prev ?? randomName);
+
     socket.connect();
     // `ack` is the response from the executed server query
     // It will be undefined for a failed query
-    socket.emit('login', playerName, (user_id: number) => {
+    socket.emit('login', playerName ?? randomName, (user_id: number) => {
       if (user_id !== undefined) {
         onSuccess("Login erfolgreich");
         setUserId(user_id);
@@ -181,7 +184,7 @@ function App() {
   return <div className="App">
 
     {/*Landingpage vor dem Login*/}
-    <LandingPage active={!isLoggedIn} playerName={playerName} handleNameChange={handleNameChange} handleLogin={handleLogin} />
+    <LandingPage active={!isLoggedIn} playerName={playerName!} randomName={randomName} handleNameChange={handleNameChange} handleLogin={handleLogin} />
 
     {/*Header mit Account-Anzeige nach Login*/}
     {isLoggedIn && (
@@ -191,7 +194,7 @@ function App() {
           <span>{accountBarHeader}</span>
         </div>
         <div className="Account">
-          <span>Logged in as: <span style={{ color: getPlayerColor(playerName) }}>{playerName}</span></span>
+          <span>Logged in as: <span style={{ color: getPlayerColor(playerName!) }}>{playerName!}</span></span>
           <button onClick={handleLogout}>Logout</button>
           <button onClick={handleResetDatabase}>Reset database</button>
         </div>
@@ -202,7 +205,7 @@ function App() {
     <Lobby
       active={isLoggedIn && current_room === null && !isEditor}
       socket={socket}
-      playerName={playerName}
+      playerName={playerName!}
       rooms={rooms}
       handleRoomJoin={handleRoomJoin}
       handleRoomCreate={handleRoomCreate}
@@ -218,7 +221,7 @@ function App() {
     <Editor
       active={isLoggedIn && current_room === null && isEditor}
       socket={socket}
-      playerName={playerName}
+      playerName={playerName!}
       onSuccess={onSuccess}
       onInfo={onInfo}
       onWarn={onWarn}
@@ -229,7 +232,7 @@ function App() {
     <InGame
       active={isLoggedIn && current_room !== null}
       socket={socket}
-      playerName={playerName}
+      playerName={playerName!}
       setAccountBarHeader={setAccountBarHeader}
       gameId={current_room}
       playerId={playerId}
@@ -246,3 +249,26 @@ function App() {
 }
 
 export default App
+
+function randomDetectiveName(): string {
+  const literaryDetectives = [
+    "Holmes",
+    "Watson",
+    "Poirot",
+    "Marple",
+    "Marlowe",
+    "Dupin",
+    "Fletcher",
+    "Rockford",
+    "Mars",
+    "Blanc",
+    "Closseau",
+    "Blomkvist",
+  ];
+
+  const rand = Math.random();
+  const randIndex = Math.floor(rand * literaryDetectives.length);
+  const randSuffix = Math.floor(rand * 9999).toString().padStart(4, "0");
+
+  return `${literaryDetectives[randIndex]} ${randSuffix}`;
+}
