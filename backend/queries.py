@@ -173,6 +173,7 @@ class RoomLeaveQuery(Query):
         self.user_id = user_id
         self.room_id = room_id
         self.player_name = None
+        self.room_deleted = False
 
         with conn.transaction():
             cursor = conn.cursor()
@@ -187,6 +188,15 @@ class RoomLeaveQuery(Query):
                 """
             )
 
+            # Delete room if the host leaves it while it is still in editor mode
+            row = cursor.execute(
+                t"""
+                    Delete FROM partie
+                    WHERE id = {room_id} AND id_benutzer = {user_id} AND status = 'lobby'
+                    RETURNING id;
+                """
+            ).fetchone()
+            self.room_deleted = row is not None
             self.game_infos = get_game_infos(cursor)
             self.gamestate = get_gamestate(cursor, room_id)
             (
@@ -215,7 +225,202 @@ class RoomLeaveQuery(Query):
             room=room,
             data=self.gamestate.masked(self.is_start_new_round),
         )
+        if self.room_deleted:
+            await sio.emit("lobby", self.game_infos, room=room)
+            await sio.emit("lobby", self.game_infos, room="lobby", skip_sid=self.sid)
+
         return True
+
+
+class RoomCreateQuery(Query):
+    def __init__(self, conn: DBConnection, sid, user_id: int):
+        self.sid = sid
+        self.room_id = None
+        self.game_infos = []
+
+        with conn.transaction():
+            cursor = conn.cursor()
+
+            row = cursor.execute(
+                t"""
+                    INSERT INTO partie(id, id_benutzer, id_karte)
+                    OVERRIDING SYSTEM VALUE
+                    SELECT (SELECT COALESCE(MAX(id), 0) + 1 FROM partie), {user_id}, k.id
+                    FROM partie, karte AS k
+                    WHERE EXISTS (
+                        SELECT 1
+                        FROM knoten
+                        WHERE knoten.id_karte = k.id
+                    )
+                    ORDER BY k.name, k.version
+                    LIMIT 1
+                    RETURNING id;
+                """
+            ).fetchone()
+            if row is None:
+                raise ValueError("Es ist keine Karte vorhanden.")
+            self.room_id = row[0] if row else None
+            self.game_infos = get_game_infos(cursor)
+
+    async def fullfill(self, sio: FastAPISocketIO):
+        if self.room_id is None:
+            await sio.emit("error", data="Failed to create room", to=self.sid)
+            return None
+
+        await sio.emit("lobby", self.game_infos, room="lobby")
+
+        return self.room_id
+
+
+class RoomDeleteQuery(Query):
+    def __init__(self, conn: DBConnection, sid, user_id: int, room_id: int):
+        self.room_id = room_id
+        self.game_infos = []
+
+        with conn.transaction():
+            cursor = conn.cursor()
+
+            row = cursor.execute(
+                t"""
+                    DELETE FROM partie
+                    WHERE id = {room_id} AND id_benutzer = {user_id}
+                    RETURNING id;
+                """
+            ).fetchone()
+            if row is None:
+                raise ValueError("Nur der Ersteller kann einen Raum löschen.")
+
+            self.game_infos = get_game_infos(cursor)
+
+    async def fullfill(self, sio: FastAPISocketIO):
+        await sio.emit("lobby", self.game_infos, room="lobby")
+        await sio.emit(
+            "chat",
+            {
+                "sender": "Server",
+                "content": f"Room {self.room_id} wurde vom Ersteller gelöscht",
+            },
+            room=str(self.room_id),
+        )
+        await sio.emit("lobby", self.game_infos, room="lobby")
+
+        return True
+
+
+class RoomSettingsQuery(Query):
+    def __init__(self, conn: DBConnection, sid, settings: RoomSettings):
+        self.settings = settings
+        self.gamestate = None
+
+        with conn.transaction():
+            cursor = conn.cursor()
+
+            cursor.execute(
+                t"""
+                    SELECT p.status
+                    FROM partie AS p
+                    JOIN teilnehmer AS t ON t.id_partie = p.id AND t.id_benutzer = p.id_benutzer
+                    WHERE p.id = {settings.game_id} AND t.id = {settings.player_id}
+                    FOR UPDATE OF p;
+                """
+            )
+
+            game = cursor.fetchone()
+
+            if game is None:
+                raise ValueError("Nur der Host kann die Raumeinstellungen ändern.")
+
+            if game[0] != Status.Open.value:
+                raise ValueError("Raumeinstellungen nur im Editor-Modus änderbar")
+
+            if not 2 <= settings.max_players <= 6:
+                raise ValueError("Spieleranzahl muss zwischen 2 und 6 liegen.")
+
+            cursor.execute(
+                t"""
+                    UPDATE partie
+                    SET id_karte = {settings.map_id}, max_spieler = {settings.max_players}
+                    WHERE id = {settings.game_id};
+                """
+            )
+
+            self.gamestate = get_gamestate(cursor, settings.game_id)
+
+    async def fullfill(self, sio: FastAPISocketIO):
+        await sio.emit("gamestate", self.gamestate, room=str(self.settings.game_id))
+
+        return True
+
+
+class SwitchToGameQuery(Query):
+    def __init__(self, conn: DBConnection, sid, start: StartGame):
+        self.start = start
+        self.gamestate = None
+        self.game_infos = []
+
+        with conn.transaction():
+            cursor = conn.cursor()
+
+            cursor.execute(
+                t"""
+                    SELECT p.status
+                    FROM partie AS p
+                    JOIN teilnehmer AS t ON t.id_partie = p.id AND t.id_benutzer = p.id_benutzer
+                    WHERE p.id = {start.game_id} AND t.id = {start.player_id}
+                    FOR UPDATE OF p;
+                """
+            )
+
+            game = cursor.fetchone()
+
+            if game is None:
+                raise ValueError("Nur der Host kann die Partie festlegen.")
+
+            if game[0] != Status.Open.value:
+                raise ValueError("Partie ist nicht im Editor-Modus.")
+
+            cursor.execute(
+                t"""
+                    UPDATE partie
+                    SET status = 'laufend'
+                    WHERE id = {start.game_id};
+                """
+            )
+
+            self.gamestate = get_gamestate(cursor, start.game_id)
+            self.game_infos = get_game_infos(cursor)
+
+    async def fullfill(self, sio: FastAPISocketIO):
+        await sio.emit("gamestate", self.gamestate, room=str(self.start.game_id))
+        await sio.emit("lobby", self.game_infos, room="lobby")
+
+        return True
+
+
+class ListMapsQuery(Query):
+    def __init__(self, conn: DBConnection, sid):
+        self.maps = []
+
+        with conn.transaction():
+            cursor = conn.cursor()
+            self.maps = cursor.execute(
+                t"""
+                    SELECT k.id, k.name, k.version
+                    FROM karte AS k
+                    WHERE EXISTS (
+                        SELECT 1
+                        FROM knoten
+                        WHERE knoten.id_karte = k.id
+                    )
+                    ORDER BY k.name, k.version;
+                """
+            ).fetchall()
+
+    async def fullfill(self, sio: FastAPISocketIO):
+        return [
+            {"map_id": map_id, "name": name, "version": version}
+            for map_id, name, version in self.maps
+        ]
 
 
 class MoveQuery(Query):
@@ -410,10 +615,10 @@ class StartGameQuery(Query):
             # 1 Check game status and host
             cursor.execute(
                 t"""
-                    SELECT p.status, t.id, p.id_karte, b.benutzername, k.name, k.breite, k.hoehe
+                    SELECT p.status, t.id, p.id_karte, b.benutzername, k.name, k.breite, k.hoehe, p.aktuelle_runde, p.max_spieler
                     FROM partie AS p
                     JOIN benutzer AS b ON b.id = p.id_benutzer 
-                    JOIN teilnehmer AS t ON t.id_benutzer = p.id_benutzer 
+                    JOIN teilnehmer AS t ON t.id_benutzer = p.id_benutzer AND t.id_partie = p.id 
                     JOIN karte as k ON k.id = p.id_karte
                     WHERE p.id = {start.game_id}
                     FOR UPDATE OF p;
@@ -433,13 +638,17 @@ class StartGameQuery(Query):
                 map_name,
                 width,
                 height,
+                current_round,
+                max_players,
             ) = game
 
             if host_player_id != start.player_id:
                 raise ValueError("Nur der Host kann die Partie starten.")
 
-            if status != Status.Open.value:
-                raise ValueError("Partie ist nicht in der Lobby-Phase.")
+            if status != Status.InProgress.value or current_round != 0:
+                raise ValueError(
+                    "Partie ist bereits gestartet oder noch im Editor-Modus."
+                )
 
             # 2 Check player roles
             cursor.execute(
@@ -669,11 +878,13 @@ class StartGameQuery(Query):
                 info=GameInfo(
                     room_id=start.game_id,
                     creator_name=host_name,
+                    map_id=map_id,
                     map_name=map_name,
                     map_dimensions=[width, height],
                     status=Status.InProgress,
                     end_cause=None,
                     players=len(humans),
+                    max_players=max_players,
                     current_round=1,
                     current_phase=Phase.MisterX,
                 ),
@@ -701,7 +912,7 @@ class ChooseRoleQuery(Query):
             # 1 Check game status
             cursor.execute(
                 t"""
-                SELECT status
+                SELECT status, aktuelle_runde, max_spieler
                 FROM partie
                 WHERE id = {choice.game_id}
                 FOR UPDATE;
@@ -712,8 +923,8 @@ class ChooseRoleQuery(Query):
             if game is None:
                 raise ValueError("Partie existiert nicht.")
 
-            if game[0] != Status.Open.value:
-                raise ValueError("Rollenauswahl nur in der Lobby möglich")
+            if game[0] != Status.InProgress.value or game[1] != 0:
+                raise ValueError("Rollenauswahl nur vor Spielbeginn möglich")
 
             # 2 Check participant
             cursor.execute(
@@ -743,6 +954,19 @@ class ChooseRoleQuery(Query):
 
                 if cursor.fetchone() is not None:
                     raise ValueError("Mister X ist bereits vergeben")
+
+            # 3a Check whether the maximum number of players is reached
+            if choice.role:
+                cursor.execute(
+                    t"""
+                    SELECT COUNT(*)
+                    FROM teilnehmer
+                    WHERE id_partie = {choice.game_id} AND teilnehmertyp = 'spieler' AND id != {participant_id}
+                    """
+                )
+
+                if cursor.fetchone()[0] >= game[2]:
+                    raise ValueError("Maximale Spieleranzahl erreicht")
 
             # 4a Assign selected Role
             if choice.role:

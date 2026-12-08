@@ -42,7 +42,7 @@ CREATE TABLE public.partie (
 	aktuelle_reihenfolge smallint,
 	gewinner varchar DEFAULT NULL,
 	ende_grund varchar DEFAULT NULL,
-	CONSTRAINT partie_pk PRIMARY KEY (id),
+		CONSTRAINT partie_pk PRIMARY KEY (id),
 	CONSTRAINT chk_partie_status CHECK (status IN (
 	'lobby',
 	'laufend',
@@ -58,7 +58,7 @@ CREATE TABLE public.partie (
 	'detektive'
 )),
 	CONSTRAINT chk_partie_aktuelle_runde CHECK (aktuelle_runde BETWEEN 0 AND 22),
-	CONSTRAINT chk_partie_ende_grund CHECK ( ende_grund IN (
+		CONSTRAINT chk_partie_ende_grund CHECK ( ende_grund IN (
 	'gefangen',
 	'mr_x_blockiert',
 	'mr_x_entkommen',
