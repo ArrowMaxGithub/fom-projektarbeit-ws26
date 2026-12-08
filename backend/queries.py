@@ -103,7 +103,7 @@ class RoomJoinQuery(Query):
                 t"""
                     INSERT INTO teilnehmer(id_benutzer, id_partie, teilnehmertyp, spielerrolle, aktiv)
                     VALUES (
-                        {user_id}, {room_id}, 'zuschauer', NULL, TRUE
+                        {user_id}, {room_id}, 'zuschauer', NULL, FALSE
                     )
                     ON CONFLICT (id_benutzer, id_partie)
                     DO NOTHING;
@@ -187,7 +187,22 @@ class RoomLeaveQuery(Query):
                 """
             ).fetchone()
             self.room_deleted = row is not None
+
+            cursor.execute(
+                t"""
+                    DELETE FROM teilnehmer
+                    WHERE id_benutzer = {user_id}
+                    AND id_partie = {room_id}
+                    AND aktiv = FALSE;
+                """
+            )
+
             self.game_infos = get_game_infos(cursor)
+            self.gamestate = get_gamestate(cursor, room_id)
+            (
+                self.gamestate.mister_x_revealed_positions,
+                self.is_start_new_round,
+            ) = get_mister_x_revealed_positions(cursor, self.gamestate)
 
     async def fullfill(self, sio: FastAPISocketIO):
         room = str(self.room_id)
@@ -205,7 +220,11 @@ class RoomLeaveQuery(Query):
         await sio.leave_room(self.sid, room)
         await sio.enter_room(self.sid, "lobby")
         await sio.emit("lobby", self.game_infos, to=self.sid)
-
+        await sio.emit(
+            event="gamestate",
+            room=room,
+            data=self.gamestate.masked(self.is_start_new_round),
+        )
         if self.room_deleted:
             await sio.emit("lobby", self.game_infos, room=room)
             await sio.emit("lobby", self.game_infos, room="lobby", skip_sid=self.sid)
@@ -915,7 +934,7 @@ class ChooseRoleQuery(Query):
                 SELECT t.id, b.benutzername
                 FROM teilnehmer AS t
                 JOIN benutzer AS b on b.id = t.id_benutzer
-                WHERE t.id_partie = {choice.game_id} AND t.id = {choice.player_id} AND t.aktiv = TRUE;
+                WHERE t.id_partie = {choice.game_id} AND t.id = {choice.player_id};
                 """
             )
             player = cursor.fetchone()
@@ -958,7 +977,8 @@ class ChooseRoleQuery(Query):
                     UPDATE teilnehmer
                     SET 
                         teilnehmertyp = 'spieler',
-                        spielerrolle = {choice.role.value}
+                        spielerrolle = {choice.role.value},
+                        aktiv = TRUE
                     WHERE id = {participant_id}
                     """
                 )
@@ -970,7 +990,8 @@ class ChooseRoleQuery(Query):
                     UPDATE teilnehmer
                     SET 
                         teilnehmertyp = 'zuschauer',
-                        spielerrolle = NULL
+                        spielerrolle = NULL,
+                        aktiv = FALSE
                     WHERE id = {participant_id}
                     """
                 )
