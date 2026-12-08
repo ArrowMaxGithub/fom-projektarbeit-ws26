@@ -102,12 +102,14 @@ export function mapConnections(gamestate: GameState | null, selectedTicket: Tick
     return filtered;
 }
 
-export function role_to_role_label(role: Role): string {
+export function role_to_role_label(role: Role | null): string {
     switch (role) {
         case "detektiv":
             return "Detektiv"
         case "mister_x":
             return "Mr. X"
+        default:
+            return "Zuschauer"
     }
 }
 

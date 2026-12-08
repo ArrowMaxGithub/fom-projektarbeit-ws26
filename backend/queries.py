@@ -39,12 +39,6 @@ class LoginQuery(Query):
     # Only called if the constructor (and thus all SQL-transactions) succeed
     async def fullfill(self, sio: FastAPISocketIO):
         await sio.enter_room(self.sid, "lobby")
-        await sio.emit(
-            "chat",
-            {"sender": "Server", "content": f"{self.player_name} logged in"},
-            room="lobby",
-            skip_sid=self.sid,
-        )
         await sio.emit("lobby", self.game_infos)
 
         # Events can pass responses back to the user as ACK
@@ -61,12 +55,7 @@ class LogoutQuery(Query):
             cursor = conn.cursor()
             self.player_name = get_player_name_by_user_id(cursor, user_id)
 
-    async def fullfill(self, sio: FastAPISocketIO):
-        await sio.emit(
-            "chat",
-            {"sender": "Server", "content": f"{self.player_name} logged out"},
-            skip_sid=self.sid,
-        )
+    async def fullfill(self, sio: FastAPISocketIO): ...
 
 
 class ChatQuery(Query):
@@ -144,16 +133,6 @@ class RoomJoinQuery(Query):
         await sio.enter_room(self.sid, room)
         await sio.leave_room(self.sid, "lobby")
 
-        await sio.emit(
-            "chat",
-            {
-                "sender": "Server",
-                "content": f"{self.player_name} joined room {self.room_id}",
-            },
-            room=room,
-            skip_sid=self.sid,
-        )
-
         # Only Mister-X gets the full gamestate
         if self.is_mister_x:
             await sio.emit(event="gamestate", data=self.gamestate, to=self.sid)
@@ -224,16 +203,6 @@ class RoomLeaveQuery(Query):
 
     async def fullfill(self, sio: FastAPISocketIO):
         room = str(self.room_id)
-
-        await sio.emit(
-            "chat",
-            {
-                "sender": "Server",
-                "content": f"{self.player_name} left room {self.room_id}",
-            },
-            room=room,
-            skip_sid=self.sid,
-        )
 
         await sio.leave_room(self.sid, room)
         await sio.enter_room(self.sid, "lobby")
@@ -1013,18 +982,7 @@ class ChooseRoleQuery(Query):
                     """
                 )
 
-    async def fullfill(self, sio: FastAPISocketIO):
-        role_label = self.choice.role.value if self.choice.role else "Zuschauer"
-        await sio.emit(
-            "chat",
-            {
-                "sender": "Server",
-                "content": f"{self.player_name} hat die Rolle {role_label} gewählt.",
-            },
-            room=str(self.choice.game_id),
-        )
-
-        return True
+    async def fullfill(self, sio: FastAPISocketIO): ...
 
 
 class ExportMapQuery:

@@ -9,7 +9,7 @@ import LobbyInfos from './LobbyInfos.tsx';
 import MisterXHistory from './MisterXHistory.tsx';
 import RoomEditor from './RoomEditor.tsx';
 import Chat from './Chat.tsx';
-import type { PopupMessageDate } from './PopupMessage.tsx';
+import { role_to_role_label } from './GameboardMappings.tsx';
 
 type InGameProps = {
     active: boolean,
@@ -19,10 +19,13 @@ type InGameProps = {
     playerId: number | null,
     handleReturnToLobby: () => void,
     setAccountBarHeader: (value: string) => void,
-    addPopup: (popup: PopupMessageDate) => void,
+    onSuccess: (msg: string) => void,
+    onInfo: (msg: string) => void,
+    onWarn: (msg: string) => void,
+    onError: (msg: string) => void,
 }
 
-export default function InGame({ active, socket, playerName, playerId, setAccountBarHeader, addPopup, handleReturnToLobby }: InGameProps) {
+export default function InGame({ active, socket, playerName, playerId, setAccountBarHeader, onSuccess, onInfo, onWarn, onError, handleReturnToLobby }: InGameProps) {
     const [gamestate, setGameState] = useState<GameState | null>(null);
     const [lastMisterXShowPos, setLastMisterXShowPos] = useState<number | null>(null);
     const [revealedPositions, setRevealedPositions] = useState<Record<number, number>>({});
@@ -79,7 +82,6 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
                     active_player === mister_x &&
                     previous_active_player?.role !== "mister_x"
                 ) {
-                    console.log(`setLastMisterXShowPos: ${currentMisterXPos}`);
                     setLastMisterXShowPos(currentMisterXPos);
 
                     const node = getNode(new_gamestate, currentMisterXPos);
@@ -91,7 +93,6 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
 
                 // Remember last known Mister-X position as Mister-X during detective rounds.
                 if (lastMisterXPos && currentMisterXPos === null && player_is_mister_x) {
-                    console.log(`Remembering last known mister-x pos: ${lastMisterXPos}`);
                     mister_x.current_node = lastMisterXPos;
                 }
 
@@ -155,7 +156,7 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
 
     function makeMove(to_node: number) {
         if (!gamestate || !playerId) {
-            console.error("Not participating in an active game");
+            onWarn("Kein aktiver Spielteilnehmer");
             return;
         }
 
@@ -163,22 +164,22 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
         const active_player = getActivePlayer(gamestate);
 
         if (!player) {
-            console.error(`Failed to find player with ID: ${playerId}`);
+            onError(`Unbekannter Spieler mit ID: ${playerId}`);
             return;
         }
 
         if (!player.current_node) {
-            console.error(`Player with ID ${playerId} has no current_node`);
+            onError(`Spieler hat keinen aktuellen Knoten: ${playerId}`);
             return;
         }
 
         if (!active_player) {
-            console.error(`Failed to find active player`);
+            onError(`Keinen aktiven Spieler gefunden`);
             return;
         }
 
         if (!active_player.current_node) {
-            console.error(`Active player has no current_node`);
+            onError(`Aktiver Spieler hat keinen aktuellen Knoten`);
             return;
         }
 
@@ -192,7 +193,6 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
             ticket = selectedTicket;
         }
 
-        console.log(`Moving to ${to_node}`);
         const move: Move = {
             player_id: playerId,
             game_id: gamestate.info.room_id,
@@ -215,8 +215,6 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
             return;
         }
 
-        const pos = misterX.current_node;
-        console.log(`Mister X was found at ${pos}`);
         misterX.current_node = null;
     }
 
@@ -229,9 +227,6 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
         if (!misterX) {
             return;
         }
-
-        const pos = misterX.current_node;
-        console.log(`Mister X won and is currently at ${pos}`);
     }
 
     function revealMisterX(new_gamestate: GameState) {
@@ -245,7 +240,6 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
         }
 
         const pos = misterX.current_node;
-        console.log(`Mister X is currently at ${pos}`);
     }
 
     function chooseRole(role: "mister_x" | "detektiv" | null) {
@@ -257,9 +251,9 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
             role: role
         }, (success: boolean) => {
             if (success) {
-                console.log("Chosen role: ", role)
+                onInfo(`Rolle ${role_to_role_label(role)} ausgewählt`);
             } else {
-                console.error(`Failed to choose role: ${role}`);
+                onWarn(`Rolle ${role_to_role_label(role)} konnte nicht ausgewählt werden`);
             }
         });
     }
@@ -271,10 +265,8 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
 
         if (ticket === selectedTicket) {
             setselectedTicket(null)
-            console.log(`Deselected ticket ${ticket.name} with ${ticket.count} remaining`);
         } else {
             setselectedTicket(ticket)
-            console.log(`Selected ticket ${ticket.name} with ${ticket.count} remaining`);
         }
     }
 
@@ -282,8 +274,6 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
         socket.emit("start_game", {
             game_id: gamestate?.info.room_id,
             player_id: playerId
-        }, (response: unknown) => {
-            console.log("StartGame: Ergebnis:", response);
         });
     }
 

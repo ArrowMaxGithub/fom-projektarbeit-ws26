@@ -200,7 +200,6 @@ export function getNodeStates(playerId: number | null, new_gamestate: GameState,
 
     const detective_positions = new_gamestate.players.filter(player => player.role == "detektiv").map(player => player.current_node);
 
-    console.log(`Connections for ${player.name}`);
     let new_node_states: NodeState[] = new_gamestate.nodes.map((node, _index) => {
         if (node.node_id === current_node.node_id) {
             return NodeState.Current;
@@ -228,13 +227,6 @@ export function getNodeStates(playerId: number | null, new_gamestate: GameState,
 
         let state: NodeState;
         if (!occupied) { state = NodeState.LegalDst } else { state = NodeState.IllegalDst }
-
-        legal_conns.forEach(conn => {
-            const vehicle_name = getVehicle(new_gamestate, conn.vehicle_id)?.name ?? "Unknown";
-            if (state === NodeState.LegalDst) {
-                console.log(`From ${current_node.node_id} to ${node.number} via ${vehicle_name}`);
-            }
-        })
 
         return state;
     });
@@ -328,13 +320,10 @@ export function isEndingConnection(gamestate: GameState, conn: Connection): numb
 }
 
 export function eraseConnection(gamestate: GameState, conn: Connection): Connection[] {
-    console.log(`Erasing connection: ${conn.from_node_id} -> [${conn.via}] -> ${conn.to_node_id} with ${conn.vehicle_id}`);
-
     return gamestate.connections.filter(c => {
         if (!c) return null;
         if (c.vehicle_id !== conn.vehicle_id) return c;
 
-        console.log(`Existing connection: ${c.from_node_id} -> [${c.via}] -> ${c.to_node_id} with ${c.vehicle_id}`);
         if (
             (c.from_node_id === conn.from_node_id && c.to_node_id === conn.to_node_id) ||
             (c.from_node_id === conn.to_node_id && c.to_node_id === conn.from_node_id)) {
@@ -349,8 +338,6 @@ export function eraseConnection(gamestate: GameState, conn: Connection): Connect
 export function isSameConnection(a: Connection, b: Connection): boolean {
     if (!a || !b) return false;
     if (a.vehicle_id !== b.vehicle_id) return false;
-    console.log(`Connection A: ${a.from_node_id} -> [${a.via}] -> ${a.to_node_id} with ${a.vehicle_id}`);
-    console.log(`Connection B: ${b.from_node_id} -> [${b.via}] -> ${b.to_node_id} with ${b.vehicle_id}`);
 
     return (
         (a.from_node_id === b.from_node_id && a.to_node_id === b.to_node_id) ||

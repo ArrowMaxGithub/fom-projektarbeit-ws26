@@ -17,7 +17,7 @@ export function infoPopup(message: string, timeout: number): PopupMessageDate {
     return { message, kind: Kind.Info, timeout, remaining: timeout };
 }
 
-export function arningPopup(message: string, timeout: number): PopupMessageDate {
+export function warningPopup(message: string, timeout: number): PopupMessageDate {
     return { message, kind: Kind.Warning, timeout, remaining: timeout };
 }
 
