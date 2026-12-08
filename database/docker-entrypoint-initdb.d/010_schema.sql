@@ -34,6 +34,7 @@ CREATE TABLE public.partie (
     aktuelle_reihenfolge smallint,
     gewinner varchar DEFAULT NULL,
     ende_grund varchar DEFAULT NULL,
+    max_spieler smallint NOT NULL DEFAULT 6,
 
     CONSTRAINT partie_pk PRIMARY KEY (id),
 
@@ -59,6 +60,9 @@ CREATE TABLE public.partie (
 
     CONSTRAINT chk_partie_aktuelle_runde
         CHECK (aktuelle_runde BETWEEN 0 AND 22),
+
+    CONSTRAINT chk_partie_max_spieler
+        CHECK (max_spieler BETWEEN 2 AND 6),
 
     CONSTRAINT chk_partie_ende_grund
         CHECK ( ende_grund IN (

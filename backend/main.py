@@ -118,6 +118,40 @@ async def room_leave(sid, player_id: int, room_id: int):
         )
 
 
+@sio.on("room_create")
+async def room_create(sid, player_id: int):
+    with pool.connection() as conn:
+        return await guarded_query(sid, lambda: RoomCreateQuery(conn, sid, player_id))
+
+
+@sio.on("room_delete")
+async def room_delete(sid, player_id: int, room_id: int):
+    with pool.connection() as conn:
+        return await guarded_query(
+            sid, lambda: RoomDeleteQuery(conn, sid, player_id, room_id)
+        )
+
+
+@sio.on("room_settings")
+async def room_settings(sid, settings: RoomSettings):
+    with pool.connection() as conn:
+        return await guarded_query(
+            sid, lambda: RoomSettingsQuery(conn, sid, settings)
+        )
+
+
+@sio.on("switch_to_game")
+async def switch_to_game(sid, start: StartGame):
+    with pool.connection() as conn:
+        return await guarded_query(sid, lambda: SwitchToGameQuery(conn, sid, start))
+
+
+@sio.on("list_maps")
+async def list_maps(sid):
+    with pool.connection() as conn:
+        return await guarded_query(sid, lambda: ListMapsQuery(conn, sid))
+
+
 @sio.on("move")
 async def move(sid, move: Move):
     with pool.connection() as conn:

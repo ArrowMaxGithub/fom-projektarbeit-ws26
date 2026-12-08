@@ -61,6 +61,12 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (current_room !== null && !rooms.some(room => room.room_id === current_room)) {
+      handleReturnToLobby();
+    }
+  }, [rooms]);
+
   // These event handlers are used by the client directly, e.g. as onClick UI handlers
   function handleLogin() {
     console.log("Trying to login");
@@ -95,7 +101,7 @@ function App() {
 
     console.log(`${playerName} joining room: ${room_id}`);
     socket.emit("room_join", userId, room_id, (player_id: number | null) => {
-      if (player_id !== null) {
+      if (player_id != null) {
         setPlayerId(player_id);
         setCurrentRoom(room_id);
         console.log(`My player ID: ${player_id} for room: ${room_id}`);
@@ -103,6 +109,26 @@ function App() {
         console.error("Room join failed");
       }
     });
+  }
+
+  function handleRoomCreate() {
+    if (userId === null) return;
+
+    console.log(`${playerName} created a new room`);
+    socket.emit("room_create", userId, (room_id: number | undefined) => {
+      if (room_id !== undefined) {
+        handleRoomJoin(room_id);
+      } else {
+        console.error("Room creation failed");
+      }
+    });
+  }
+
+  function handleRoomDelete(room_id: number) {
+    if (userId === null) return;
+
+    console.log(`${playerName} deleted room: ${room_id}`);
+    socket.emit("room_delete", userId, room_id);
   }
 
   function handleReturnToLobby() {
@@ -170,6 +196,8 @@ function App() {
       playerName={playerName}
       rooms={rooms}
       handleRoomJoin={handleRoomJoin}
+      handleRoomCreate={handleRoomCreate}
+      handleRoomDelete={handleRoomDelete}
       handleSwitchToEditor={handleSwitchToEditor} />
 
     {/*Map Editor mit eigenem Chat*/}
@@ -186,6 +214,7 @@ function App() {
       setAccountBarHeader={setAccountBarHeader}
       gameId={current_room}
       playerId={playerId}
+      handleReturnToLobby={handleReturnToLobby}
     />
 
   </div>
