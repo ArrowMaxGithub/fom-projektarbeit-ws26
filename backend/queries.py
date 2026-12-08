@@ -1,7 +1,10 @@
+from better_profanity import profanity
 from helpers import *
 from models import *
 from psycopg import Connection as DBConnection
 from pydantic_socketio import FastAPISocketIO
+
+profanity.load_censor_words()
 
 
 class Query:
@@ -19,9 +22,13 @@ class LoginQuery(Query):
     # On any encountered exception inside the transaction block, the transaction is rolled back
     def __init__(self, conn: DBConnection, sid, player_name: str):
         self.sid = sid
-        self.player_name = player_name
+        self.player_name = (
+            None if profanity.contains_profanity(player_name) else player_name
+        )
         self.player_id = None
         self.game_infos = []
+
+        assert self.player_name is not None, "Offensive username"
 
         # Transacton block start
         with conn.transaction():

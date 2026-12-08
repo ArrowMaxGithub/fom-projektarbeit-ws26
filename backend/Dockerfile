@@ -1,5 +1,5 @@
 FROM ghcr.io/astral-sh/uv:alpine3.23
- 
+
 COPY . /app
 WORKDIR /app
  
