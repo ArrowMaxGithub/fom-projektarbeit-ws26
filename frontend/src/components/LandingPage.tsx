@@ -4,11 +4,12 @@ import Logo from "../assets/icon_search.svg?react";
 type LandingPageProps = {
     active: boolean,
     playerName: string;
+    randomName: string;
     handleNameChange: (name: string) => void;
     handleLogin: () => void;
 }
 
-export default function LandingPage({ active, playerName, handleNameChange, handleLogin }: LandingPageProps) {
+export default function LandingPage({ active, playerName, randomName, handleNameChange, handleLogin }: LandingPageProps) {
     if (!active) {
         return null;
     }
@@ -54,11 +55,11 @@ export default function LandingPage({ active, playerName, handleNameChange, hand
                         handleLogin();
                     }}>
                         <input
-                            value={playerName}
+                            value={playerName ?? ""}
                             onChange={(event) =>
                                 handleNameChange(event.target.value)
                             }
-                            placeholder="Benutzername"
+                            placeholder={randomName}
                         />
                         <button type="submit">Jetzt spielen</button>
                     </form>
