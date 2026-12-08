@@ -1,8 +1,6 @@
 import { type GameInfo } from "../interfaces.ts";
 import LobbyGame from "../components/LobbyGame.tsx";
 import Chat from "./Chat.tsx";
-import type { PopupSetter } from "./PopupList.tsx";
-import type { PopupMessageDate } from "./PopupMessage.tsx";
 
 type LobbyProps = {
     active: boolean,
@@ -13,10 +11,13 @@ type LobbyProps = {
     handleRoomCreate: () => void;
     handleRoomDelete: (room_id: number) => void;
     handleSwitchToEditor: () => void;
-    addPopup: (popup: PopupMessageDate) => void,
+    onSuccess: (msg: string) => void,
+    onInfo: (msg: string) => void,
+    onWarn: (msg: string) => void,
+    onError: (msg: string) => void,
 }
 
-export default function Lobby({ active, socket, playerName, rooms, handleRoomJoin, handleRoomCreate, handleRoomDelete, handleSwitchToEditor, addPopup }: LobbyProps) {
+export default function Lobby({ active, socket, playerName, rooms, handleRoomJoin, handleRoomCreate, handleRoomDelete, handleSwitchToEditor, onSuccess, onInfo, onWarn, onError }: LobbyProps) {
     if (!active) {
         return null
     }

@@ -8,7 +8,7 @@ import LandingPage from './components/LandingPage.tsx';
 import AccountBarIcon from './assets/icon_search.svg?react'
 import { getPlayerColor } from './components/PlayerColors.tsx';
 import Editor from './components/Editor.tsx';
-import PopupList, { errorPopup } from './components/PopupList.tsx';
+import PopupList, { errorPopup, infoPopup, successPopup, warningPopup } from './components/PopupList.tsx';
 import type { PopupMessageDate } from './components/PopupMessage.tsx';
 
 export const socket = io(undefined, { autoConnect: false }); // Infer URL from window.location
@@ -25,27 +25,40 @@ function App() {
   const [isEditor, setIsEditor] = useState<boolean>(false);
   const [accountBarHeader, setAccountBarHeader] = useState<string>("GeoCatcher");
 
+  function onInfo(msg: string) {
+    setPopupList((prev) => [...prev, infoPopup(msg, 4000)]);
+    console.log(`${msg}`);
+  }
+
+  function onSuccess(msg: string) {
+    setPopupList((prev) => [...prev, successPopup(msg, 4000)]);
+    console.log(`${msg}`);
+  }
+
+  function onWarn(msg: string) {
+    setPopupList((prev) => [...prev, warningPopup(msg, 4000)]);
+    console.warn(`${msg}`);
+  }
+
+  function onError(msg: string) {
+    setPopupList((prev) => [...prev, errorPopup(msg, 4000)]);
+    console.error(`${msg}`);
+  }
+
   // Define any callbacks to events sent by the server here
   useEffect(() => {
     function onConnect() {
-      console.log("Connected");
       setIsConnected(true);
     }
 
     function onDisconnect() {
-      console.log("Disconnected");
+      onWarn("Verbindung verloren");
       setIsConnected(false);
       setUserId(null);
       setCurrentRoom(null);
     }
 
-    function onError(error: string) {
-      setPopupList((prev) => [...prev, errorPopup(error, 4000)]);
-      console.error(`${error}`);
-    }
-
     function onLobby(rooms: GameInfo[]) {
-      console.log("Received lobby rooms");
       setRooms(rooms);
     }
 
@@ -72,17 +85,15 @@ function App() {
 
   // These event handlers are used by the client directly, e.g. as onClick UI handlers
   function handleLogin() {
-    console.log("Trying to login");
-
     socket.connect();
     // `ack` is the response from the executed server query
     // It will be undefined for a failed query
     socket.emit('login', playerName, (user_id: number) => {
       if (user_id !== undefined) {
-        console.log(`My user ID: ${user_id} | My Name: ${playerName}`);
+        onSuccess("Login erfolgreich");
         setUserId(user_id);
       } else {
-        console.error("Login failed");
+        onError("Login fehlgeschlagen");
       }
     });
   }
@@ -102,14 +113,12 @@ function App() {
   function handleRoomJoin(room_id: number) {
     if (userId === null) return;
 
-    console.log(`${playerName} joining room: ${room_id}`);
     socket.emit("room_join", userId, room_id, (player_id: number | null) => {
       if (player_id != null) {
         setPlayerId(player_id);
         setCurrentRoom(room_id);
-        console.log(`My player ID: ${player_id} for room: ${room_id}`);
       } else {
-        console.error("Room join failed");
+        onError("Raum konnte nicht betreten werden");
       }
     });
   }
@@ -139,29 +148,26 @@ function App() {
     setAccountBarHeader("GeoCatcher");
 
     if (isEditor) {
-      console.log("Returning from editor to main lobby");
       setIsEditor(false);
     }
 
     if (current_room === null) return;
-    console.log(`${playerName} leaving room: ${current_room}`);
     socket.emit("room_leave", userId, current_room, (success: boolean) => {
       if (success !== undefined) {
         setPlayerId(null);
         setCurrentRoom(null);
       } else {
-        console.error("Failed to leave room");
+        onError("Raum konnte nicht verlassen werden");
       }
     });
   }
 
   function handleSwitchToEditor() {
     if (current_room !== null) {
-      console.error("Can't switch from active game to map editor. Return to lobby first.");
+      onError("Level-Editor kann nur als der Hauptlobby betreten werden")
       return;
     }
 
-    console.log("Switching to map editor");
     setIsEditor(true);
     setAccountBarHeader("Map Editor");
   }
@@ -202,14 +208,22 @@ function App() {
       handleRoomCreate={handleRoomCreate}
       handleRoomDelete={handleRoomDelete}
       handleSwitchToEditor={handleSwitchToEditor}
-      addPopup={(popup) => setPopupList((prev) => [...prev, popup])} />
+      onSuccess={onSuccess}
+      onInfo={onInfo}
+      onWarn={onWarn}
+      onError={onError}
+    />
 
     {/*Map Editor mit eigenem Chat*/}
     <Editor
       active={isLoggedIn && current_room === null && isEditor}
       socket={socket}
       playerName={playerName}
-      addPopup={(popup) => setPopupList((prev) => [...prev, popup])} />
+      onSuccess={onSuccess}
+      onInfo={onInfo}
+      onWarn={onWarn}
+      onError={onError}
+    />
 
     {/*Raum mit eigenem Chat*/}
     <InGame
@@ -220,7 +234,10 @@ function App() {
       gameId={current_room}
       playerId={playerId}
       handleReturnToLobby={handleReturnToLobby}
-      addPopup={(popup) => setPopupList((prev) => [...prev, popup])}
+      onSuccess={onSuccess}
+      onInfo={onInfo}
+      onWarn={onWarn}
+      onError={onError}
     />
 
     <PopupList popupList={popupList} setPopupList={setPopupList}></PopupList>

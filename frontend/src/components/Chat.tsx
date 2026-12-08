@@ -18,7 +18,6 @@ export default function ChatProps({ active, socket, playerName }: ChatProps) {
         if (!active) return;
 
         function onChat(msg: ChatMessage) {
-            console.log(`Incoming message from ${msg.sender}: ${msg.content}`);
             setChatHistory(prev => prev.concat(msg));
         }
 

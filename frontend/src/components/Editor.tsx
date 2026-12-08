@@ -5,17 +5,18 @@ import { getNextConnectionId, getNextNodeId, getNextNodeNumber, getNode, getVehi
 import { EditorTools } from "./EditorTools";
 import EditorFilters from "./EditorFilters";
 import Chat from "./Chat";
-import type { PopupMessageDate } from "./PopupMessage";
-import { errorPopup, successPopup } from "./PopupList";
 
 type EditorProps = {
     active: boolean,
     socket: any,
     playerName: string,
-    addPopup: (popup: PopupMessageDate) => void,
+    onSuccess: (msg: string) => void,
+    onInfo: (msg: string) => void,
+    onWarn: (msg: string) => void,
+    onError: (msg: string) => void,
 }
 
-export default function Editor({ active, socket, playerName, addPopup }: EditorProps) {
+export default function Editor({ active, socket, playerName, onSuccess, onInfo, onWarn, onError }: EditorProps) {
     const [gamestateHistory, setGameStateHistory] = useState<GameState[]>([]);
     const [historyIndex, setHistoryIndex] = useState<number>(-1);
     const [gamestate, setGameState] = useState<GameState>(defaultEditorGameState());
@@ -49,19 +50,16 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
                 });
                 return prevIndex + 1;
             })
+            onInfo("Karte gespeichert");
         }
     }
 
     useEffect(() => {
         function onImport(map: ExportedMap) {
-            console.log(`Karte ${map.name} erfolgreich importiert`);
-            addPopup(successPopup(`Karte ${map.name} erfolgreich importiert`, 2000))
+            onSuccess(`Karte ${map.name} erfolgreich importiert`);
             handleResetEditor();
             setmapName(map.name);
             setGameState(prev => {
-                console.log(map.nodes);
-                console.log(map.connections);
-
                 const new_gamestate = {
                     ...prev,
                     info: {
@@ -72,7 +70,6 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
                     nodes: map.nodes,
                 }
 
-                console.log(new_gamestate);
                 return new_gamestate;
             });
 
@@ -131,8 +128,7 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
                     const ending = isEndingConnection(gamestate, prev);
 
                     if (overlap.length !== 0) {
-                        console.error(`Connection from ${overlap[0]} to ${overlap[1]} already used for vehicle ${vehicle}`);
-                        addPopup(errorPopup("Verbindung konnte nicht hinzugefügt werden", 2000));
+                        onError("Verbindung konnte nicht hinzugefügt werden");
                         const overlap_0 = getNode(gamestate, overlap[0])!;
                         const overlap_1 = getNode(gamestate, overlap[1])!;
                         const x = overlap_0.position_x + (overlap_1.position_x - overlap_0.position_x) / 2;
@@ -147,8 +143,7 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
                     }
 
                     if (crossing.length !== 0) {
-                        console.error(`Connection from ${crossing[0]} to ${crossing[1]} with vehicle ${vehicle} is crossing other connections at ${crossing[2]}`);
-                        addPopup(errorPopup("Verbindung konnte nicht hinzugefügt werden", 2000));
+                        onError("Verbindung konnte nicht hinzugefügt werden");
                         const cross = getNode(gamestate, crossing[2])!;
                         const x = cross.position_x;
                         const y = cross.position_y;
@@ -163,8 +158,7 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
                     }
 
                     if (ending.length !== 0) {
-                        console.error(`Connection from ${ending[0]} to ${ending[1]} with vehicle ${vehicle} must stop at ${ending[2]}`);
-                        addPopup(errorPopup("Verbindung konnte nicht hinzugefügt werden", 2000));
+                        onError("Verbindung konnte nicht hinzugefügt werden");
                         const end = getNode(gamestate, ending[2])!;
                         const x = end.position_x;
                         const y = end.position_y;
@@ -227,8 +221,7 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
                     setConnToRemove(null);
                     setSelectedNodes([]);
                 } else {
-                    addPopup(errorPopup("Kein Savestate vorhanden", 2000));
-                    console.error(`No restore point at index: ${index}`);
+                    onWarn("Kein Savestate vorhanden");
                 }
                 return prev;
             })
@@ -248,8 +241,7 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
                     setConnToRemove(null);
                     setSelectedNodes([]);
                 } else {
-                    addPopup(errorPopup("Kein Savestate vorhanden", 2000));
-                    console.error(`No restore point at index: ${index}`);
+                    onWarn("Kein Savestate vorhanden");
                 }
                 return prev;
             })
@@ -422,8 +414,6 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
         const closeNode = gamestate.nodes.find(n => Math.sqrt(Math.pow(n.position_x - x, 2) + Math.pow(n.position_y - y, 2)) < nodeSize);
 
         if (closeNode) {
-            console.log(`Clicked map near node ${closeNode.node_id}. Selecting node to move instead.`);
-
             setNodeToMove(prev => {
                 if (prev === closeNode.node_id) return null;
                 closeNode.position_x = x;
@@ -442,8 +432,6 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
     }
 
     function handleNodeClick(node: number) {
-        console.log(`Node ${node} clicked`);
-
         if (activeTool === "add_node") {
             return;
         }
@@ -532,8 +520,6 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
     }
 
     function handleExportMap() {
-        console.log("client background export " + bgImageBase64?.slice(0, 40));
-
         const exported_map: ExportedMap = {
             name: mapName,
             dimensions: [gamestate.info.map_dimensions[0], gamestate.info.map_dimensions[1]],
@@ -544,7 +530,7 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
         };
         socket.emit("export_map", exported_map, (result: any) => {
             if (result !== undefined) {
-                console.log(`Map was succesfully exported with ID ${result["id"]} and version ${result["version"]}`);
+                onSuccess(`Karte ${exported_map.name} wurde erfolgreich exportiert`);
             }
         });
     }
@@ -585,8 +571,7 @@ export default function Editor({ active, socket, playerName, addPopup }: EditorP
         const file = files[0];
 
         if (!file.name.endsWith(".png")) {
-            addPopup(errorPopup("Nur .PNG Dateien sind als Hintergrund erlaubt", 4000));
-            console.error("Only PNG-background images are supported");
+            onWarn("Nur .PNG Dateien sind als Hintergrund erlaubt");
             return;
         }
 
