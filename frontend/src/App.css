@@ -18,12 +18,30 @@ hr {
   cursor: default;
 }
 
+button {
+  background-color: var(--input-color);
+  border: 1px solid var(--input-color);
+  transition: border 0.1s;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+}
+
+button:hover {
+  border: 1px solid var(--input-hover-color);
+}
+
+input {
+  background-color: var(--input-color);
+  border: 1px solid var(--input-color);
+}
+
 .App {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   padding: 15px;
-  gap: 15px;
+  gap: 1em;
   height: calc(100vh - 30px);
 }
 
@@ -49,7 +67,7 @@ hr {
     min-width: 0;
 
     h1 {
-      font-size: 4rem;
+      font-size: 4em;
       color: white;
       line-height: 1.2;
     }
@@ -60,7 +78,7 @@ hr {
 
     p {
       line-height: 1.5;
-      font-size: 1.5rem;
+      font-size: 1.5em;
     }
   }
 
@@ -83,15 +101,23 @@ hr {
 
     input {
       padding: 12px;
-      font-size: 1rem;
+      font-size: 1em;
     }
 
     button {
       padding: 12px;
-      font-size: 1rem;
+      font-size: 1em;
       background-color: #646cff;
+      border: 1px solid #646cff;
       color: white;
       font-weight: bold;
+      cursor: pointer !important;
+      border-radius: 0;
+      transition: border 0.1s;
+    }
+
+    button:hover {
+      border: 1px solid #8f94ff;
     }
   }
 
@@ -135,7 +161,6 @@ hr {
 
     div {
       flex: 1;
-      min-width: 0;
     }
 
     h2 {
@@ -143,7 +168,7 @@ hr {
     }
 
     p {
-      font-size: 1.2rem;
+      font-size: 1.2em;
     }
   }
 }
@@ -162,7 +187,7 @@ hr {
   flex-direction: column;
   align-items: stretch;
   justify-content: stretch;
-  gap: 10px;
+  gap: 1em
 }
 
 .SidePanelTop {
@@ -170,23 +195,34 @@ hr {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: 1em;
 }
 
 .Lobby {
   flex: 1;
-  font-size: 15px;
   display: flex;
   flex-direction: row;
   align-items: stretch;
+  gap: 1em;
+
+  .LobbyButtons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    align-items: stretch;
+    max-width: 200px;
+    align-self: center;
+  }
 
   .LobbyGameList {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 1em;
     padding: 0;
 
     .LobbyGame {
+      flex: 1 1;
       display: flex;
       flex-direction: row;
       flex-wrap: nowrap;
@@ -194,9 +230,9 @@ hr {
       color: black;
       background-color: rgb(163, 163, 163);
       border: black 1px solid;
-      border-radius: 1em;
+      border-radius: 0.5em;
       padding: 1em 2em;
-      gap: 4em;
+      gap: 1em;
     }
 
     .RoomName {
@@ -210,6 +246,7 @@ hr {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
+      justify-content: space-between;
     }
   }
 }
@@ -226,20 +263,20 @@ hr {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: 0.5em;
   }
 
   .EditorInteractions {
     display: flex;
     flex-direction: row;
-    gap: 40px;
+    gap: 2em;
   }
 
   .EditorTools {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
+    align-items: center;
+    gap: 0.5em;
 
     .EditorTool {
       padding: 5px;
@@ -262,15 +299,16 @@ hr {
   .EditorFilters {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    gap: 0.5em;
 
     .EditorFilter {
-      max-width: 100px;
+      width: 100px;
       padding: 5px;
     }
 
     .SelectedEditorFilter {
-      max-width: 100px;
+      width: 100px;
       padding: 5px;
       background-color: rgb(74, 74, 74);
     }
@@ -283,10 +321,25 @@ hr {
   flex-direction: row;
   align-items: stretch;
   justify-content: space-between;
-  gap: 15px;
+  gap: 1em;
 
   .GameControlButtons {
     display: flex;
+    gap: 0.5em;
+  }
+
+  .RoomEditor {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+
+    label {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
   }
 
   .RoomEditor {
@@ -306,15 +359,6 @@ hr {
   .SidepanelTabs {
     display: flex;
     gap: 0.5em;
-
-    button {
-      flex: 1;
-    }
-
-    button[aria-pressed="true"] {
-      border-color: #646cff;
-      color: white;
-    }
   }
 }
 
@@ -349,6 +393,7 @@ hr {
   }
 
   .MapNodeText {
+    font-size: 1.5em;
     text-anchor: middle;
     dominant-baseline: central;
   }
@@ -359,13 +404,9 @@ hr {
     transition: transform 0.25s ease-in-out;
   }
 
-  .PlayerAt {
-    font-size: 25px;
-  }
+  .PlayerAt {}
 
-  .PlayerAtRole {
-    font-size: 20px;
-  }
+  .PlayerAtRole {}
 
   .LastMisterXPos {
     transform-box: content-box;
@@ -374,7 +415,7 @@ hr {
   }
 
   .VehicleLegend {
-    font-size: 20px;
+    font-size: 1.5em;
   }
 
   .HighlightActivePlayer {
@@ -382,14 +423,12 @@ hr {
   }
 
   .LastMisterXPos {
-    font-size: 30px;
     color: grey;
   }
 
   .MapNodeButton {
     width: 100%;
     height: 100%;
-    font-size: 30px;
   }
 
   .CurrentNode {
@@ -408,16 +447,14 @@ hr {
 .Ticketbuttons {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0.5em;
   align-items: flex-start;
 
   .Ticketbutton {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 0.7em;
-    padding: 0.5em 0.8em;
-    font-size: 0.8em;
+    gap: 1em;
     width: 250px;
     max-width: 100%;
     box-sizing: border-box;
@@ -450,7 +487,7 @@ hr {
     align-items: center;
     justify-self: start;
     gap: 1em;
-    padding: 0.2em;
+    padding: 0.25em;
   }
 
   .RevealRound {
@@ -465,11 +502,10 @@ hr {
 }
 
 .Chat {
-  font-size: 0.8rem;
+  font-size: 0.8em;
   display: flex;
   flex-direction: column;
   padding: 2em;
-  min-width: 0;
   border: 1px solid #555;
   border-radius: 0.5em;
   box-sizing: border-box;
@@ -500,13 +536,6 @@ hr {
   height: 350px;
 }
 
-
-@media screen and (width <=1100px) {
-  .Lobby {
-    font-size: 12px;
-  }
-}
-
 .AccountBar {
   display: flex;
   justify-content: space-between;
@@ -517,17 +546,11 @@ hr {
     margin: 0;
   }
 
-  button {
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-    cursor: pointer;
-  }
-
   .AccountBarLogo {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 2rem;
+    font-size: 2em;
     font-weight: bold;
 
     svg {
@@ -584,5 +607,73 @@ hr {
       height: 100%;
       z-index: -1;
     }
+  }
+}
+
+@media screen and (width <=1100px) {
+  button {
+    padding: 0.25rem 0.5rem;
+  }
+
+  .App {
+    font-size: 12px !important;
+  }
+
+  .AccountBarLogo svg {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .InGame,
+  .Lobby,
+  .Editor,
+  .LandingHero,
+  .LandingFeature {
+    flex-direction: column !important;
+  }
+
+  .LandingFeature {
+    align-items: stretch !important;
+    gap: 1em !important;
+  }
+
+  .SidePanel {
+    align-items: stretch !important;
+  }
+
+  .Chat {
+    align-self: unset !important;
+  }
+
+  .EditorInteractions {
+    flex-direction: column !important;
+    gap: 1em !important;
+  }
+
+  .EditorTools,
+  .EditorFilters {
+    flex-direction: row !important;
+  }
+
+  .Editor .SidePanelTop {
+    flex-direction: column-reverse !important;
+  }
+
+  .EditorTool {
+    width: 50px !important;
+    height: 50px !important;
+  }
+
+  .ActiveEditorTool {
+    width: 50px !important;
+    height: 50px !important;
+  }
+
+  .EditorFilter {
+    width: 50px !important;
+  }
+
+  .SelectedEditorFilter {
+    width: 50px !important;
   }
 }

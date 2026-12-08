@@ -18,10 +18,10 @@ export default function LobbyGame({ info, playerName, onClick, onDelete }: Lobby
     let status_label;
     switch (info.status) {
         case "lobby":
-            status_label = "In Bearbeitung";
+            status_label = "Bearbeitung";
             break;
         case "laufend":
-            status_label = "Laufende Partie";
+            status_label = "im Spiel";
             break;
         case "beendet":
             status_label = "Beendet";
@@ -38,7 +38,7 @@ export default function LobbyGame({ info, playerName, onClick, onDelete }: Lobby
                 <h2>Ersteller: {info.creator_name}</h2>
                 <h3>{map_label}</h3>
             </div>
-            <button disabled ={info.status === "beendet" || info.status === "abgebrochen"} onClick={onClick}>Beitreten</button>
+            <button disabled={info.status === "beendet" || info.status === "abgebrochen"} onClick={onClick}>Beitreten</button>
         </div>
         <div className="RoomStatus">
             <h1>{status_label}</h1>

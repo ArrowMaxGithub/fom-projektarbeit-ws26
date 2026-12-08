@@ -4,6 +4,8 @@
   --font: system-ui, Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
   --disabled-filter: grayscale(1.0) brightness(0.4);
+  --input-color: #2a2c33;
+  --input-hover-color: #3c3e45;
 
   font: 16px var(--font);
   color-scheme: only dark;
