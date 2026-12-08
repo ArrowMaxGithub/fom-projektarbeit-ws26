@@ -174,6 +174,8 @@ class RoomLeaveQuery(Query):
         self.room_id = room_id
         self.player_name = None
         self.room_deleted = False
+        self.gamestate = None
+        self.room_deleted = False
 
         with conn.transaction():
             cursor = conn.cursor()
@@ -208,11 +210,12 @@ class RoomLeaveQuery(Query):
             )
 
             self.game_infos = get_game_infos(cursor)
-            self.gamestate = get_gamestate(cursor, room_id)
-            (
-                self.gamestate.mister_x_revealed_positions,
-                self.is_start_new_round,
-            ) = get_mister_x_revealed_positions(cursor, self.gamestate)
+            if any(info.room_id == room_id for info in self.game_infos):
+                self.gamestate = get_gamestate(cursor, room_id)
+                (
+                    self.gamestate.mister_x_revealed_positions,
+                    self.is_start_new_round,
+                ) = get_mister_x_revealed_positions(cursor, self.gamestate)
 
     async def fullfill(self, sio: FastAPISocketIO):
         room = str(self.room_id)
@@ -230,11 +233,12 @@ class RoomLeaveQuery(Query):
         await sio.leave_room(self.sid, room)
         await sio.enter_room(self.sid, "lobby")
         await sio.emit("lobby", self.game_infos, to=self.sid)
-        await sio.emit(
-            event="gamestate",
-            room=room,
-            data=self.gamestate.masked(self.is_start_new_round),
-        )
+        if self.gamestate is not None:
+            await sio.emit(
+                event="gamestate",
+                room=room,
+                data=self.gamestate.masked(self.is_start_new_round),
+            )
         if self.room_deleted:
             await sio.emit("lobby", self.game_infos, room=room)
             await sio.emit("lobby", self.game_infos, room="lobby", skip_sid=self.sid)
@@ -256,7 +260,7 @@ class RoomCreateQuery(Query):
                     INSERT INTO partie(id, id_benutzer, id_karte)
                     OVERRIDING SYSTEM VALUE
                     SELECT (SELECT COALESCE(MAX(id), 0) + 1 FROM partie), {user_id}, k.id
-                    FROM partie, karte AS k
+                    FROM karte AS k
                     WHERE EXISTS (
                         SELECT 1
                         FROM knoten
