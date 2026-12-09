@@ -42,6 +42,7 @@ CREATE TABLE public.partie (
 	aktuelle_reihenfolge smallint,
 	gewinner varchar DEFAULT NULL,
 	ende_grund varchar DEFAULT NULL,
+	max_spieler smallint DEFAULT NOT NULL DEFAULT 6,
 	CONSTRAINT partie_pk PRIMARY KEY (id),
 	CONSTRAINT chk_partie_status CHECK (status IN (
 	'lobby',
@@ -64,7 +65,8 @@ CREATE TABLE public.partie (
 	'mr_x_entkommen',
 	'detektive_blockiert'
 )),
-	CONSTRAINT chk_partie_aktuelle_reihenfolge CHECK (aktuelle_reihenfolge > 0)
+	CONSTRAINT chk_partie_aktuelle_reihenfolge CHECK (aktuelle_reihenfolge > 0),
+	CONSTRAINT chk_max_spieler CHECK (max_spieler BETWEEN 2 AND 6)
 );
 -- ddl-end --
 ALTER TABLE public.partie OWNER TO postgres;
@@ -151,7 +153,7 @@ CREATE TABLE public.karte (
 	CONSTRAINT chk_karte_breite_und_hoehe CHECK (breite > 0 AND hoehe > 0),
 	CONSTRAINT karte_pk PRIMARY KEY (id),
 	CONSTRAINT karte_name_laenge CHECK (LENGTH(name) <= 20 AND LENGTH(name) > 0),
-	CONSTRAINT karte_name_zeichensatz CHECK (name ~ '^[a-zA-Z0-9-äöüÄÖÜ\-]+$')
+	CONSTRAINT karte_name_zeichensatz CHECK (name ~ '^[a-zA-Z0-9äöüÄÖÜ\-]+$')
 );
 -- ddl-end --
 ALTER TABLE public.karte OWNER TO postgres;

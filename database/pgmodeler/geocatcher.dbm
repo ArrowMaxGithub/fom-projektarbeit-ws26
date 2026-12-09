@@ -80,7 +80,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</constraint>
 </table>
 
-<table name="partie" layers="0" collapse-mode="1" max-obj-count="10" z-value="0">
+<table name="partie" layers="0" collapse-mode="1" max-obj-count="12" z-value="0">
 	<schema name="public"/>
 	<role name="postgres"/>
 	<tag name="spieler_und_spielverwaltung"/>
@@ -106,6 +106,9 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</column>
 	<column name="ende_grund" default-value="NULL">
 		<type name="varchar" length="0"/>
+	</column>
+	<column name="max_spieler" default-value="NOT NULL DEFAULT 6">
+		<type name="smallint" length="0"/>
 	</column>
 	<constraint name="partie_pk" type="pk-constr" table="public.partie">
 		<columns names="id" ref-type="src-columns"/>
@@ -143,6 +146,9 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	</constraint>
 	<constraint name="chk_partie_aktuelle_reihenfolge" type="ck-constr" table="public.partie">
 			<expression> <![CDATA[aktuelle_reihenfolge > 0]]> </expression>
+	</constraint>
+	<constraint name="chk_max_spieler" type="ck-constr" table="public.partie">
+			<expression> <![CDATA[max_spieler BETWEEN 2 AND 6]]> </expression>
 	</constraint>
 
 	<customidxs object-type="column">
