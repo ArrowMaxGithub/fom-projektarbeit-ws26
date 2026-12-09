@@ -25,8 +25,10 @@ export default function Lobby({ active, socket, playerName, rooms, handleRoomJoi
     return <div className="Lobby">
         <div className="MainPanel">
             <h1>Aktuelle Spielräume</h1>
-            <button onClick={() => handleRoomCreate()}> Raum erstellen</button>
-            <button onClick={() => handleSwitchToEditor()}>Neue Karte anlegen</button>
+            <div className="LobbyButtons">
+                <button onClick={() => handleRoomCreate()}> Raum erstellen</button>
+                <button onClick={() => handleSwitchToEditor()}>Neue Karte anlegen</button>
+            </div>
 
             <ul className="LobbyGameList">
                 {
