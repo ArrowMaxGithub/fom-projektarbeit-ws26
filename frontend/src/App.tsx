@@ -236,7 +236,6 @@ function App() {
       setAccountBarHeader={setAccountBarHeader}
       gameId={current_room}
       playerId={playerId}
-      handleReturnToLobby={handleReturnToLobby}
       onSuccess={onSuccess}
       onInfo={onInfo}
       onWarn={onWarn}

@@ -17,7 +17,6 @@ type InGameProps = {
     playerName: string,
     gameId: number | null,
     playerId: number | null,
-    handleReturnToLobby: () => void,
     setAccountBarHeader: (value: string) => void,
     onSuccess: (msg: string) => void,
     onInfo: (msg: string) => void,
@@ -25,7 +24,7 @@ type InGameProps = {
     onError: (msg: string) => void,
 }
 
-export default function InGame({ active, socket, playerName, playerId, setAccountBarHeader, onSuccess, onInfo, onWarn, onError, handleReturnToLobby }: InGameProps) {
+export default function InGame({ active, socket, playerName, playerId, setAccountBarHeader, onSuccess, onInfo, onWarn, onError }: InGameProps) {
     const [gamestate, setGameState] = useState<GameState | null>(null);
     const [lastMisterXShowPos, setLastMisterXShowPos] = useState<number | null>(null);
     const [revealedPositions, setRevealedPositions] = useState<Record<number, number>>({});
@@ -285,7 +284,6 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
                         </MisterXHistory>
                     }
                 </>}
-                <button onClick={handleReturnToLobby}>Verlassen</button>
             </div>
             <Chat active={active} socket={socket} playerName={playerName} />
         </div>
