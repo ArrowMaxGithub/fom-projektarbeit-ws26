@@ -9,6 +9,7 @@ import LobbyInfos from './LobbyInfos.tsx';
 import MisterXHistory from './MisterXHistory.tsx';
 import RoomEditor from './RoomEditor.tsx';
 import Chat from './Chat.tsx';
+import Feedback from './Feedback.tsx';
 import { role_to_role_label } from './GameboardMappings.tsx';
 
 type InGameProps = {
@@ -250,6 +251,11 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
                             <div className="GameResult" role="status">
                                 <h2>Spiel beendet</h2>
                                 <p>{endCause ? gameEndMessages[endCause] : "Das Spiel wurde abgebrochen."}</p>
+
+                                {gamestate?.info.status === "beendet" &&
+                                    getPlayer(gamestate, playerId)?.player_type === "spieler" &&
+                                    <Feedback />
+                                }
                             </div>
                         )}
                         <GameInfos
