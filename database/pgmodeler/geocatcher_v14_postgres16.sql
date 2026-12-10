@@ -1,5 +1,5 @@
 -- ** Database generated with pgModeler (PostgreSQL Database Modeler).
--- ** pgModeler version: 1.2.3
+-- ** pgModeler version: 1.2.2
 -- ** PostgreSQL version: 16.0
 -- ** Project Site: pgmodeler.io
 -- ** Model Author: ---
@@ -424,6 +424,30 @@ ALTER TABLE public.hintergrund OWNER TO postgres;
 ALTER TABLE public.karte ADD CONSTRAINT hintergrund_fk FOREIGN KEY (id_hintergrund)
 REFERENCES public.hintergrund (id) MATCH FULL
 ON DELETE SET NULL ON UPDATE CASCADE;
+-- ddl-end --
+
+-- object: public.feedback | type: TABLE --
+-- DROP TABLE IF EXISTS public.feedback CASCADE;
+CREATE TABLE public.feedback (
+	id integer NOT NULL GENERATED ALWAYS AS IDENTITY ,
+	rolle varchar NOT NULL,
+	gruppengroesse smallint NOT NULL,
+	gewinner varchar NOT NULL,
+	standard_antworten jsonb NOT NULL,
+	freitext_antworten jsonb,
+	CONSTRAINT feedback_pk PRIMARY KEY (id),
+	CONSTRAINT chk_feedback_rolle CHECK (rolle IN (
+	'mister_x',
+	'detektiv'
+)),
+	CONSTRAINT chk_feedback_gruppengroesse CHECK (gruppengroesse BETWEEN 2 AND 6),
+	CONSTRAINT chk_feedback_gewinner CHECK (gewinner IN (
+	'mister_x',
+	'detektive'
+))
+);
+-- ddl-end --
+ALTER TABLE public.feedback OWNER TO postgres;
 -- ddl-end --
 
 

@@ -3,9 +3,9 @@
 CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
-<dbmodel pgmodeler-ver="1.2.3" use-changelog="false" max-obj-count="21"
+<dbmodel pgmodeler-ver="1.2.2" use-changelog="false" max-obj-count="21"
 	 gen-disabled-objs-code="false" show-sys-schemas-rects="true"
-	 last-position="0,-22" last-zoom="1.1" scene-rect="-20,-20,1616.45,1114.72"
+	 last-position="0,-15" last-zoom="0.8" scene-rect="-20,-20,1616.45,1114.72"
 	 default-schema="public" default-owner="postgres"
 	 layers="Default layer"
 	 active-layers="0"
@@ -53,6 +53,15 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<style id="table-title" colors="#ff557f,#ff7797,#ffb5bf"/>
 	<style id="table-toggler-body" colors="#474f56,#474f56,#595e61"/>
 	<style id="table-toggler-btns" colors="#ff557f,#ff7797,#ffb5bf"/>
+</tag>
+<tag name="feedback">
+	<style id="table-body" colors="#474f56,#474f56,#595e61"/>
+	<style id="table-ext-body" colors="#474f56,#474f56,#595e61"/>
+	<style id="table-name" colors="#000000"/>
+	<style id="table-schema-name" colors="#000000"/>
+	<style id="table-title" colors="#ff55ff,#ef74ff,#fdbdff"/>
+	<style id="table-toggler-body" colors="#474f56,#474f56,#595e61"/>
+	<style id="table-toggler-btns" colors="#ff55ff,#eaaaff,#f2deff"/>
 </tag>
 <table name="benutzer" layers="0" collapse-mode="1" max-obj-count="3" z-value="0">
 	<schema name="public"/>
@@ -179,7 +188,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<schema name="public"/>
 	<role name="postgres"/>
 	<tag name="tickets"/>
-	<position x="0" y="960"/>
+	<position x="0" y="940"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="integer" length="0"/>
@@ -205,7 +214,7 @@ CAUTION: Do not modify this file unless you know what you are doing.
 	<schema name="public"/>
 	<role name="postgres"/>
 	<tag name="spieler_und_spielverwaltung"/>
-	<position x="680" y="280"/>
+	<position x="620" y="240"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="integer" length="0"/>
@@ -397,7 +406,7 @@ OR
 	<schema name="public"/>
 	<role name="postgres"/>
 	<tag name="karte_und_verkehrsnetz"/>
-	<position x="1280" y="580"/>
+	<position x="1300" y="580"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="integer" length="0"/>
@@ -527,7 +536,7 @@ OR
 	<schema name="public"/>
 	<role name="postgres"/>
 	<tag name="spielverlauf"/>
-	<position x="960" y="780"/>
+	<position x="940" y="780"/>
 	<column name="id" not-null="true"
 	 identity-type="ALWAYS">
 		<type name="integer" length="0"/>
@@ -583,7 +592,7 @@ OR
 	 src-required="false" dst-required="false"
 	del-action="RESTRICT">
 	<label ref-type="name-label">
-		<position x="-17.1254" y="-46.553"/>
+		<position x="-66.7318" y="-45.9404"/>
 	</label>
 </relationship>
 
@@ -620,7 +629,7 @@ OR
 	 src-required="false" dst-required="false"
 	del-action="CASCADE">
 	<label ref-type="name-label">
-		<position x="-11.224" y="5.65714"/>
+		<position x="79.9405" y="-22.2017"/>
 	</label>
 	<special-pk-cols indexes="0"/>
 </relationship>
@@ -806,5 +815,49 @@ OR
 		<position x="49.1068" y="-17.3245"/>
 	</label>
 </relationship>
+
+<table name="feedback" layers="0" collapse-mode="1" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<tag name="feedback"/>
+	<position x="360" y="540"/>
+	<column name="id" not-null="true"
+	 identity-type="ALWAYS">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="rolle" not-null="true">
+		<type name="varchar" length="0"/>
+	</column>
+	<column name="gruppengroesse" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="gewinner" not-null="true">
+		<type name="varchar" length="0"/>
+	</column>
+	<column name="standard_antworten" not-null="true">
+		<type name="jsonb" length="0"/>
+	</column>
+	<column name="freitext_antworten">
+		<type name="jsonb" length="0"/>
+	</column>
+	<constraint name="feedback_pk" type="pk-constr" table="public.feedback">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="chk_feedback_rolle" type="ck-constr" table="public.feedback">
+			<expression> <![CDATA[rolle IN (
+	'mister_x',
+	'detektiv'
+)]]> </expression>
+	</constraint>
+	<constraint name="chk_feedback_gruppengroesse" type="ck-constr" table="public.feedback">
+			<expression> <![CDATA[gruppengroesse BETWEEN 2 AND 6]]> </expression>
+	</constraint>
+	<constraint name="chk_feedback_gewinner" type="ck-constr" table="public.feedback">
+			<expression> <![CDATA[gewinner IN (
+	'mister_x',
+	'detektive'
+)]]> </expression>
+	</constraint>
+</table>
 
 </dbmodel>
