@@ -60,16 +60,16 @@ export default function ChatProps({ active, socket, playerName }: ChatProps) {
     }
 
     return <div className="Chat">
-        <div className="ChatHeader">
+
+        <button
+            className="ChatHeader"
+            type="button"
+            onClick={() => setIsChatVisible(!isChatVisible)}
+            aria-expanded={isChatVisible}
+        >
             <span>Chat</span>
-            <button
-                type="button"
-                onClick={() => setIsChatVisible(!isChatVisible)}
-                aria-label={isChatVisible ? "Chat ausblenden" : "Chat einblenden"}
-            >
-                {isChatVisible ? "-" : "+"}
-            </button>
-        </div>
+            <span>{isChatVisible ? "−" : "+"}</span>
+        </button>
 
         {isChatVisible && <>
             <ChatHistory chatHistory={chatHistory} />
