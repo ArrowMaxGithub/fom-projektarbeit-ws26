@@ -49,7 +49,14 @@ export default function LandingPage({ active, playerName, randomName, handleName
                 <div className="LandingPlay">
 
                     <div className="LandingPreview">
-                        <span>Gameplay-Vorschau</span>
+                        <video
+                            src="/features/placeholder-video-2.mp4"
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            controls
+                        />
                     </div>
 
                     <h2>Bereit für die Jagd?</h2>
@@ -80,7 +87,14 @@ export default function LandingPage({ active, playerName, randomName, handleName
 
             <div className="LandingFeature">
                 <div className="LandingPreview">
-                    Bild / GIF
+                    <video
+                        src="/features/placeholder-video-2.mp4"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                    />
                 </div>
                 <div>
                     <h2>Tickets und Verbindungen</h2>
