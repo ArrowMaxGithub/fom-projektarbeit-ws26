@@ -19,18 +19,7 @@ export default function ChatHistory({ chatHistory }: ChatHistoryProps) {
 
     return <ul ref={historyRef}>
         {
-            chatHistory.map((msg, index) =>
-                <li key={index}>
-                    {msg.sender === 'Server' ?
-                        <span style={{ color: 'red' }}> {`${msg.sender}: ${msg.content}`.toUpperCase()}</span>
-                        :
-                        <>
-                            <span style={{ color: getPlayerColor(msg.sender) }}> {msg.sender}: </span> {msg.content}
-                        </>
-                    }
-                </li>
-
-            )
+            chatHistory.map((msg, index) => <li key={index}> <span style={{ color: getPlayerColor(msg.sender) }}>{msg.sender}: </span> {msg.content} </li>)
         }
     </ul>
 }

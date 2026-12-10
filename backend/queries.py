@@ -289,15 +289,7 @@ class RoomDeleteQuery(Query):
 
     async def fullfill(self, sio: FastAPISocketIO):
         await sio.emit("lobby", self.game_infos, room="lobby")
-        await sio.emit(
-            "chat",
-            {
-                "sender": "Server",
-                "content": f"Room {self.room_id} wurde vom Ersteller gelöscht",
-            },
-            room=str(self.room_id),
-        )
-        await sio.emit("lobby", self.game_infos, room="lobby")
+        await sio.emit("lobby", self.game_infos, room=str(self.room_id))
 
         return True
 
@@ -421,9 +413,7 @@ class ListMapsQuery(Query):
 class MoveQuery(Query):
     def __init__(self, conn: DBConnection, sid, move: Move):
         self.sid = sid
-        self.move = move
         self.room = str(move.game_id)
-        self.active_player_name = None
         self.gamestate = None
         self.is_mister_x = False
         self.used_ticket_name = None
@@ -441,7 +431,6 @@ class MoveQuery(Query):
             # `player` is the player submitting the move. This may be a human player's own move or a move submitted for a bobby.
             player = self.gamestate.get_player(move.player_id)
             active_player = self.gamestate.get_active_player()
-            self.active_player_name = active_player.name
 
             active_player_is_bobby = active_player.player_type == PlayerType.Bobby
             player_can_control_bobby = (
@@ -574,15 +563,6 @@ class MoveQuery(Query):
                 )
 
     async def fullfill(self, sio: FastAPISocketIO):
-        await sio.emit(
-            event="chat",
-            room=self.room,
-            data={
-                "sender": "Server",
-                "content": f"{self.active_player_name} moving from {self.move.from_node} to {self.move.to_node} with {self.used_ticket_name}",
-            },
-        )
-
         # Only Mister-X gets the full gamestate
         if self.is_mister_x:
             await sio.emit(
@@ -989,7 +969,8 @@ class ChooseRoleQuery(Query):
                     """
                 )
 
-    async def fullfill(self, sio: FastAPISocketIO): ...
+    async def fullfill(self, sio: FastAPISocketIO):
+        return True
 
 
 class ExportMapQuery:
