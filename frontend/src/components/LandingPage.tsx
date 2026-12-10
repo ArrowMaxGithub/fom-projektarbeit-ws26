@@ -1,5 +1,6 @@
 import GameRules from "./GameRules.tsx";
 import Logo from "../assets/icon_search.svg?react";
+import PrivacyPolicy from "./PrivacyPolicy.tsx";
 
 type LandingPageProps = {
     active: boolean,
@@ -24,7 +25,10 @@ export default function LandingPage({ active, playerName, randomName, handleName
                     <span>GeoCatcher</span>
                 </div>
 
-                <GameRules />
+                <div className="AccountBarButtons">
+                    <GameRules />
+                    <PrivacyPolicy />
+                </div>
             </header>
 
             <div className="LandingHero">
