@@ -209,15 +209,6 @@ input {
   align-items: stretch;
   gap: 1em;
 
-  .LobbyButtons {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5em;
-    align-items: stretch;
-    max-width: 200px;
-    align-self: center;
-  }
-
   .LobbyGameList {
     display: flex;
     flex-direction: row;

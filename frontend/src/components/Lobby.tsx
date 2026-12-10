@@ -25,11 +25,6 @@ export default function Lobby({ active, socket, playerName, rooms, handleRoomJoi
     return <div className="Lobby">
         <div className="MainPanel">
             <h1>Aktuelle Spielräume</h1>
-            <div className="LobbyButtons">
-                <button onClick={() => handleRoomCreate()}> Raum erstellen</button>
-                <button onClick={() => handleSwitchToEditor()}>Neue Karte anlegen</button>
-            </div>
-
             <ul className="LobbyGameList">
                 {
                     rooms.map((info, index) =>
@@ -38,7 +33,10 @@ export default function Lobby({ active, socket, playerName, rooms, handleRoomJoi
             </ul>
         </div>
         <div className="SidePanel">
-            <div className="SidePanelTop"></div>
+            <div className="SidePanelTop">
+                <button onClick={() => handleRoomCreate()}>Neuen Raum anlegen</button>
+                <button onClick={() => handleSwitchToEditor()}>Neue Karte anlegen</button>
+            </div>
             <Chat active={active} socket={socket} playerName={playerName} />
         </div>
     </div>
