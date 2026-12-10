@@ -1,0 +1,48 @@
+Die folgende Abfrage erzeugt eine Datei feedback.csv im ausgeführten Arbeitsverzeichnis mit den Daten aus der Tabelle feedback:
+
+///
+sudo docker compose exec -T database sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -q -U postgres -d geocatcher' > feedback.csv <<'SQL'
+COPY (
+    SELECT
+        id,
+        rolle,
+        gruppengroesse,
+        gewinner,
+        (standard_antworten->>'1')::integer AS frage_1,
+        (standard_antworten->>'2')::integer AS frage_2,
+        (standard_antworten->>'3')::integer AS frage_3,
+        (standard_antworten->>'4')::integer AS frage_4,
+        (standard_antworten->>'5')::integer AS frage_5,
+        (standard_antworten->>'6')::integer AS frage_6,
+        (standard_antworten->>'7')::integer AS frage_7,
+        (standard_antworten->>'8')::integer AS frage_8,
+        (standard_antworten->>'9')::integer AS frage_9,
+        (standard_antworten->>'10')::integer AS frage_10,
+        (standard_antworten->>'11')::integer AS frage_11,
+        (standard_antworten->>'12')::integer AS frage_12,
+        (standard_antworten->>'13')::integer AS frage_13,
+        (standard_antworten->>'14')::integer AS frage_14,
+        (standard_antworten->>'15')::integer AS frage_15,
+        (standard_antworten->>'16')::integer AS frage_16,
+        (standard_antworten->>'17')::integer AS frage_17,
+        (standard_antworten->>'18')::integer AS frage_18,
+        (standard_antworten->>'19')::integer AS frage_19,
+        (standard_antworten->>'20')::integer AS frage_20,
+        (standard_antworten->>'21')::integer AS frage_21,
+        (standard_antworten->>'22')::integer AS frage_22,
+        (standard_antworten->>'23')::integer AS frage_23,
+        (standard_antworten->>'24')::integer AS frage_24,
+        (standard_antworten->>'25')::integer AS frage_25,
+        (standard_antworten->>'26')::integer AS frage_26,
+        (standard_antworten->>'27')::integer AS frage_27,
+        (standard_antworten->>'28')::integer AS frage_28,
+        (standard_antworten->>'29')::integer AS frage_29,
+        (standard_antworten->>'30')::integer AS frage_30,
+        freitext_antworten->>'1' AS freitext_1,
+        freitext_antworten->>'2' AS freitext_2,
+        freitext_antworten->>'3' AS freitext_3
+    FROM feedback
+    ORDER BY id
+) TO STDOUT WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8');
+SQL
+///

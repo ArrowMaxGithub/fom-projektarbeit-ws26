@@ -138,9 +138,7 @@ async def room_delete(sid, player_id: int, room_id: int):
 @sio.on("room_settings")
 async def room_settings(sid, settings: RoomSettings):
     with pool.connection() as conn:
-        return await guarded_query(
-            sid, lambda: RoomSettingsQuery(conn, sid, settings)
-        )
+        return await guarded_query(sid, lambda: RoomSettingsQuery(conn, sid, settings))
 
 
 @sio.on("switch_to_game")
@@ -188,6 +186,12 @@ async def export_map(sid, exported_map: ExportedMap):
 async def import_map(sid, map_name: str):
     with pool.connection() as conn:
         return await guarded_query(sid, lambda: ImportMapQuery(conn, sid, map_name))
+
+
+@sio.on("feedback")
+async def feedback(sid, feedback: Feedback):
+    with pool.connection() as conn:
+        return await guarded_query(sid, lambda: FeedbackQuery(conn, sid, feedback))
 
 
 # TODO: Remove in prod
