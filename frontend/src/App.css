@@ -174,15 +174,18 @@ input {
 }
 
 .MainPanel {
-  flex: 4;
+  flex: 5;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   text-align: center;
+  min-width: 0;
 }
 
 .SidePanel {
-  flex: 1;
+  max-height: calc(100dvh - 117px);
+  min-width: 0;
+  flex: 2;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -196,6 +199,7 @@ input {
   flex-direction: column;
   align-items: flex-start;
   gap: 1em;
+  overflow-y: auto;
 }
 
 .Lobby {
