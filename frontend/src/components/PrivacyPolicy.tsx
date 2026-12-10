@@ -8,7 +8,7 @@ export default function PrivacyPolicy() {
             Datenschutzhinweise
         </button>
 
-        <dialog ref={dialog} className="GameRules">
+        <dialog ref={dialog} className="PrivacyPolicy">
 
             <h1>Datenschutzhinweise</h1>
 

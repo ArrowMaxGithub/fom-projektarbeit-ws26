@@ -602,6 +602,42 @@ input {
   overflow-y: auto;
 }
 
+.PrivacyPolicy {
+  max-width: 1200px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.Feedback {
+  max-width: 1200px;
+  max-height: 90vh;
+  overflow-y: auto;
+  text-align: left;
+
+  fieldset {
+    border: 1px solid var(--input-hover-color);
+    border-radius: 0.5em;
+    margin-bottom: 1em;
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      margin-right: 1em;
+    }
+  }
+
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+  }
+
+  button {
+    margin-right: 1em;
+  }
+}
+
 .PopupList {
   position: absolute;
   left: 0;
