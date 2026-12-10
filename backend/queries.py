@@ -3,6 +3,7 @@ from helpers import *
 from models import *
 from psycopg import Connection as DBConnection
 from pydantic_socketio import FastAPISocketIO
+from psycopg.types.json import Jsonb
 
 profanity.load_censor_words()
 
@@ -1134,3 +1135,95 @@ class ImportMapQuery:
 
     async def fullfill(self, sio: FastAPISocketIO):
         await sio.emit("import_map", to=self.sid, data=self.map)
+
+
+class FeedbackQuery(Query):
+    submitted_players: set[tuple[int, int]] = set()
+
+    def __init__(self, conn: DBConnection, sid, feedback: Feedback):
+        # 1 Validate answers
+        if set(feedback.standard_answers) != set(range(1, 31)):
+            raise ValueError("Bitte beantworte alle 30 Fragen.")
+
+        if any(not 0 <= value <= 5 for value in feedback.standard_answers.values()):
+            raise ValueError("Antworten müssen zwischen 0 und 5 liegen.")
+
+        free_text_answers = {}
+
+        for number, answer in (feedback.free_text_answers or {}).items():
+            if number not in (1, 2, 3):
+                raise ValueError("Ungültige Freitextfrage.")
+
+            if answer.strip():
+                free_text_answers[number] = answer.strip()
+
+        # 2 Check for duplicate feedback
+        submission = (feedback.game_id, feedback.player_id)
+
+        if submission in self.submitted_players:
+            raise ValueError("Du hast bereits Feedback für diese Partie abgegeben.")
+
+        with conn.transaction():
+            cursor = conn.cursor()
+
+            # 3 Get player role and winner
+            cursor.execute(
+                t"""
+                    SELECT t.spielerrolle, p.gewinner
+                    FROM teilnehmer AS t
+                    JOIN partie AS p ON p.id = t.id_partie
+                    WHERE t.id = {feedback.player_id}
+                    AND p.id = {feedback.game_id}
+                    AND p.status = 'beendet'
+                    AND p.gewinner IS NOT NULL
+                    AND t.teilnehmertyp = 'spieler'
+                    AND t.reihenfolge IS NOT NULL;
+                """
+            )
+
+            player = cursor.fetchone()
+
+            if player is None:
+                raise ValueError(
+                    "Feedback kann für diese Partie nicht abgegeben werden."
+                )
+
+            role, winner = player
+
+            # 4 Count human players
+            cursor.execute(
+                t"""
+                    SELECT COUNT(*)
+                    FROM teilnehmer
+                    WHERE id_partie = {feedback.game_id}
+                    AND teilnehmertyp = 'spieler'
+                    AND reihenfolge IS NOT NULL;
+                """
+            )
+
+            group_size = cursor.fetchone()[0]
+
+            # 5 Save feedback
+            cursor.execute(
+                t"""
+                    INSERT INTO feedback (
+                        rolle,
+                        gruppengroesse,
+                        gewinner,
+                        standard_antworten,
+                        freitext_antworten
+                    )
+                    VALUES (
+                        {role},
+                        {group_size},
+                        {winner},
+                        {Jsonb(feedback.standard_answers)},
+                        {Jsonb(free_text_answers) if free_text_answers else None}
+                    );
+                """
+            )
+
+        self.submitted_players.add(submission)
+
+    async def fullfill(self, sio: FastAPISocketIO):
+        return True

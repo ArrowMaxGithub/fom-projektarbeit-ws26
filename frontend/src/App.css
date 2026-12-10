@@ -279,6 +279,7 @@ input {
     flex-direction: column;
     align-items: center;
     gap: 0.5em;
+    padding-left: 30px;
 
     .EditorTool {
       padding: 5px;

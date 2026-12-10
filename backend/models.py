@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Self
 
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictInt
 
 SHOW_MISTER_X_ROUNDS = [4, 9, 14, 19]
 
@@ -312,3 +312,10 @@ class RoomSettings(BaseModel):
     game_id: int
     map_id: int
     max_players: int
+
+
+class Feedback(BaseModel):
+    player_id: int
+    game_id: int
+    standard_answers: dict[int, StrictInt]
+    free_text_answers: dict[int, str] | None = None

@@ -37,6 +37,14 @@
         }
       }
     },
+    "op_feedback_receive_root_dc25dadf4504c3a2_channel": {
+      "address": "/",
+      "messages": {
+        "op_feedback_receive_root_dc25dadf4504c3a2_message": {
+          "$ref": "#/components/messages/op_feedback_receive_root_dc25dadf4504c3a2_message"
+        }
+      }
+    },
     "op_gamestate_send_root_468f8dc1224789e8_channel": {
       "address": "/",
       "messages": {
@@ -229,6 +237,21 @@
       "messages": [
         {
           "$ref": "#/channels/op_export_map_receive_root_3d49fa39344f15f8_channel/messages/op_export_map_receive_root_3d49fa39344f15f8_message"
+        }
+      ],
+      "x-pydantic-socketio": {
+        "ack": "unspecified"
+      }
+    },
+    "op_feedback_receive_root_dc25dadf4504c3a2": {
+      "summary": "Receive feedback (/)",
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/op_feedback_receive_root_dc25dadf4504c3a2_channel"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/op_feedback_receive_root_dc25dadf4504c3a2_channel/messages/op_feedback_receive_root_dc25dadf4504c3a2_message"
         }
       ],
       "x-pydantic-socketio": {
@@ -661,6 +684,65 @@
                 "background"
               ],
               "title": "ExportedMap",
+              "type": "object"
+            }
+          ],
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "op_feedback_receive_root_dc25dadf4504c3a2_message": {
+        "name": "feedback",
+        "x-pydantic-socketio": {
+          "event": "feedback",
+          "arguments": [
+            {
+              "name": "feedback"
+            }
+          ]
+        },
+        "payload": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "properties": {
+                "player_id": {
+                  "title": "Player Id",
+                  "type": "integer"
+                },
+                "game_id": {
+                  "title": "Game Id",
+                  "type": "integer"
+                },
+                "standard_answers": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Standard Answers",
+                  "type": "object"
+                },
+                "free_text_answers": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Free Text Answers"
+                }
+              },
+              "required": [
+                "player_id",
+                "game_id",
+                "standard_answers"
+              ],
+              "title": "Feedback",
               "type": "object"
             }
           ],

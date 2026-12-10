@@ -6,6 +6,9 @@ export type EndCause = "gefangen" | "mr_x_blockiert" | "mr_x_entkommen" | "detek
 export type Nodes = MapNode[];
 export type Connections = Connection[];
 export type Vehicles = Vehicle[];
+export type FreeTextAnswers = {
+  [k: string]: string;
+} | null;
 export type Status = "lobby" | "laufend" | "beendet" | "abgebrochen";
 export type Phase = "mister_x" | "detektive";
 export type PlayerType = "spieler" | "bobby" | "zuschauer";
@@ -56,6 +59,15 @@ export interface MapNode {
 export interface Vehicle {
   vehicle_id: number;
   name: string;
+}
+export interface Feedback {
+  player_id: number;
+  game_id: number;
+  standard_answers: StandardAnswers;
+  free_text_answers?: FreeTextAnswers;
+}
+export interface StandardAnswers {
+  [k: string]: number;
 }
 export interface GameInfo {
   room_id: number;
@@ -119,6 +131,7 @@ export namespace Root {
     "chat": (...args: [...[message: ChatMessage], ack?: (...args: unknown[]) => void]) => void;
     "choose_role": (...args: [...[choice: ChooseRole], ack?: (...args: unknown[]) => void]) => void;
     "export_map": (...args: [...[exported_map: ExportedMap], ack?: (...args: unknown[]) => void]) => void;
+    "feedback": (...args: [...[feedback: Feedback], ack?: (...args: unknown[]) => void]) => void;
     "import_map": (...args: [...[map_name: string], ack?: (...args: unknown[]) => void]) => void;
     "list_maps": (...args: [...[], ack?: (...args: unknown[]) => void]) => void;
     "login": (...args: [...[player_name: string], ack?: (...args: unknown[]) => void]) => void;

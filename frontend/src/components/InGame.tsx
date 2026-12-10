@@ -29,12 +29,12 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
     const [gamestate, setGameState] = useState<GameState | null>(null);
     const [lastMisterXShowPos, setLastMisterXShowPos] = useState<number | null>(null);
     const [revealedPositions, setRevealedPositions] = useState<Record<number, number>>({});
-    const gameover = gamestate !== null && isGameOver(gamestate);
     const [selectedTicket, setselectedTicket] = useState<Ticket | null>(null);
     const [activeTab, setActiveTab] = useState<number>(0);
     const [nodeSize, setNodeSize] = useState<number>(80);
     const [bgImageBase64, setBgImageBase64] = useState<string | null>(null);
     const [resetView, setResetView] = useState<boolean>(false);
+    const [feedbackSubmitted, setFeedbackSubmitted] = useState<number[]>([]);
 
     const mister_x_show = [4, 9, 14, 19];
 
@@ -45,6 +45,8 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
         detektive_blockiert: "Mister X hat gewonnen! Die Detektive sind blockiert."
     };
     const endCause = gamestate?.info.end_cause;
+    const gameover = gamestate !== null && isGameOver(gamestate);
+    const playerRole = getPlayer(gamestate, playerId)?.role;
 
     useEffect(() => {
         function onGameState(new_gamestate: GameState) {
@@ -253,9 +255,23 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
                                 <p>{endCause ? gameEndMessages[endCause] : "Das Spiel wurde abgebrochen."}</p>
 
                                 {gamestate?.info.status === "beendet" &&
-                                    getPlayer(gamestate, playerId)?.player_type === "spieler" &&
-                                    <Feedback />
+                                    (playerRole === "mister_x" || playerRole === "detektiv") &&
+                                    (feedbackSubmitted.includes(playerId)
+                                        ? <button disabled>Feedback gesendet</button>
+                                        : <Feedback
+                                            key={playerId}
+                                            socket={socket}
+                                            playerId={playerId}
+                                            gameId={gamestate.info.room_id}
+                                            onError={onError}
+                                            onSubmitted={() => {
+                                                setFeedbackSubmitted(old => [...old, playerId]);
+                                                onSuccess("Vielen Dank für dein Feedback!");
+                                            }}
+                                        />
+                                    )
                                 }
+
                             </div>
                         )}
                         <GameInfos

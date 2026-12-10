@@ -1,4 +1,7 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import type { SubmitEvent } from "react";
+import type { Socket } from "socket.io-client";
+import type { Feedback as FeedbackData } from "../interfaces.ts";
 
 const questions = [
     "Ich konnte jederzeit erkennen, in was für einer Spielphase ich mich befand.",
@@ -48,8 +51,57 @@ const openQuestions = [
     "Welche konkreten Verbesserungen würdest du dir für GeoCatcher wünschen?"
 ];
 
-export default function Feedback() {
+type FeedbackProps = {
+    socket: Socket,
+    playerId: number,
+    gameId: number,
+    onSubmitted: () => void,
+    onError: (msg: string) => void,
+}
+
+export default function Feedback({ socket, playerId, gameId, onSubmitted, onError }: FeedbackProps) {
     const dialog = useRef<HTMLDialogElement>(null);
+    const [sending, setSending] = useState(false);
+
+    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        if (sending) {
+            return;
+        }
+
+        const formData = new FormData(event.currentTarget);
+        const standardAnswers: Record<number, number> = {};
+        const freeTextAnswers: Record<number, string> = {};
+
+        for (let i = 1; i <= questions.length; i++) {
+            standardAnswers[i] = Number(formData.get(`frage_${i}`));
+        }
+
+        for (let i = 1; i <= openQuestions.length; i++) {
+            freeTextAnswers[i] = String(formData.get(`freitext_${i}`) ?? "");
+        }
+
+        const feedback: FeedbackData = {
+            player_id: playerId,
+            game_id: gameId,
+            standard_answers: standardAnswers,
+            free_text_answers: freeTextAnswers
+        };
+
+        setSending(true);
+
+        socket.timeout(10000).emit("feedback", feedback, (error: Error | null, success?: boolean) => {
+            setSending(false);
+            dialog.current?.close();
+
+            if (error) {
+                onError("Keine Bestätigung vom Server erhalten.");
+            } else if (success === true) {
+                onSubmitted();
+            }
+        });
+    }
 
     return <>
         <button onClick={() => dialog.current?.showModal()}>
@@ -77,10 +129,7 @@ export default function Feedback() {
                 <li>5 – Stimme vollständig zu</li>
             </ul>
 
-            <form onSubmit={(event) => {
-                event.preventDefault();
-                // Backend-Anbindung folgt.
-            }}>
+            <form onSubmit={handleSubmit}>
 
                 <h2>Fragenkatalog</h2>
 
@@ -118,7 +167,7 @@ export default function Feedback() {
                     </div>
                 )}
 
-                <button type="submit">
+                <button type="submit" disabled={sending}>
                     Feedback senden
                 </button>
 
