@@ -579,6 +579,24 @@ class MoveQuery(Query):
             else None,  # Mister-X already got the full gamestate
         )
 
+        # Check Gameover + Message
+        if self.gamestate.info.status == Status.Ended:
+            messages = {
+                EndCause.MisterXCaught: "Detektive haben gewonnen! Mister X wurde gefangen.",
+                EndCause.MisterXBlocked: "Detektive haben gewonnen! Mister X ist blockiert.",
+                EndCause.MisterXEscaped: "Mister X hat gewonnen! Er ist entkommen.",
+                EndCause.DetectivesBlocked: "Mister X hat gewonnen! Die Detektive sind blockiert.",
+            }
+
+            await sio.emit(
+                event="chat",
+                room=self.room,
+                data={
+                    "sender": "Server",
+                    "content": messages[self.gamestate.info.end_cause],
+                },
+            )
+
 
 class StartGameQuery(Query):
     def __init__(self, conn: DBConnection, sid, start: StartGame):

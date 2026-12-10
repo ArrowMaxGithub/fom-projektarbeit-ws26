@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, type MouseEvent } from 'react'
 import type { GameState, Ticket } from '../interfaces.ts'
 import { NodeState } from './NodeState.tsx';
-import { getNode, getNodeStates, getPlayerPerspective } from './GameStateHelpers.tsx';
+import { getNode, getNodeStates, getPlayerPerspective, isGameOver } from './GameStateHelpers.tsx';
 import MapNode from './Mapnode.tsx';
 import { mapConnections, mapNodes, mapPlayers, mapVehicles, type ConnectionData, type NodeData, type PlayerData, type VehicleData } from './GameboardMappings.tsx';
 import { PlayerFigure } from './PlayerFigure.tsx';
@@ -33,6 +33,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
     const [view, setView] = useState<number>(1000);
     const mrxNode = getNode(gamestate, lastMisterXShowPos) ?? null;
     const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString();
+    const gameover = gamestate !== null && isGameOver(gamestate);
 
     useEffect(() => {
         if (!gamestate) return;
@@ -104,7 +105,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
             {
                 // Draw nodes as white numbered circles, clickable if legal dst nodes 
                 mappedNodes.map(({ id, number, vehicles, is_legal, is_current, x, y }, _index) =>
-                    <MapNode key={id} id={id} number={number} vehicles={vehicles} is_legal={is_legal} is_selected={false} x={x} y={y} size={nodeSize} onClick={makeMove} zoom={zoom}></MapNode>
+                    <MapNode key={id} id={id} number={number} vehicles={vehicles} is_legal={is_legal && !gameover} is_selected={false} x={x} y={y} size={nodeSize} onClick={makeMove} zoom={zoom}></MapNode>
                 )
             }
             {
