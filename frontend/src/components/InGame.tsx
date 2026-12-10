@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Socket } from "socket.io-client";
-import { getActivePlayer, getDetectives, getMisterX, getNode, getPlayer, getTurnOrderLabels, isGameEnded, isGameOver } from './GameStateHelpers.tsx';
+import { getActivePlayer, getMisterX, getNode, getPlayer, getTurnOrderLabels, isGameOver } from './GameStateHelpers.tsx';
 import GameInfos from './GameInfos.tsx';
 import type { GameState, Move, Ticket } from '../interfaces.ts';
 import Gameboard from './Gameboard.tsx';
@@ -29,7 +29,7 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
     const [gamestate, setGameState] = useState<GameState | null>(null);
     const [lastMisterXShowPos, setLastMisterXShowPos] = useState<number | null>(null);
     const [revealedPositions, setRevealedPositions] = useState<Record<number, number>>({});
-    const [gameover, setGameover] = useState<boolean>(false);
+    const gameover = gamestate !== null && isGameOver(gamestate);
     const [selectedTicket, setselectedTicket] = useState<Ticket | null>(null);
     const [activeTab, setActiveTab] = useState<number>(0);
     const [nodeSize, setNodeSize] = useState<number>(80);
@@ -37,6 +37,14 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
     const [resetView, setResetView] = useState<boolean>(false);
 
     const mister_x_show = [4, 9, 14, 19];
+
+    const gameEndMessages = {
+        gefangen: "Detektive haben gewonnen! Mister X wurde gefangen.",
+        mr_x_blockiert: "Detektive haben gewonnen! Mister X ist blockiert.",
+        mr_x_entkommen: "Mister X hat gewonnen! Er ist entkommen.",
+        detektive_blockiert: "Mister X hat gewonnen! Die Detektive sind blockiert."
+    };
+    const endCause = gamestate?.info.end_cause;
 
     useEffect(() => {
         function onGameState(new_gamestate: GameState) {
@@ -98,25 +106,6 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
 
                 return new_gamestate;
             });
-
-            if (isGameOver(new_gamestate)) {
-                setGameover(true);
-                revealMisterX(new_gamestate);
-            }
-            switch (new_gamestate.info.end_cause) {
-                case 'detektive_blockiert':
-                    misterXWon(new_gamestate);
-                    break;
-                case 'mr_x_entkommen':
-                    misterXWon(new_gamestate);
-                    break;
-                case 'gefangen':
-                    detectivesWon(new_gamestate);
-                    break;
-                case 'mr_x_blockiert':
-                    detectivesWon(new_gamestate);
-                    break;
-            }
         }
 
         function onLoadBackground(bgImageBase64: string) {
@@ -138,23 +127,13 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
         }
 
         setAccountBarHeader(`${gamestate?.info.status === "lobby" ? "Raumeditor: " : ""}Raum ${gamestate?.info.room_id} - ${gamestate?.info.map_name}`);
-        setGameover(isGameOver(gamestate));
-
-        if (isGameEnded(gamestate)) {
-            const mister_x = getMisterX(gamestate);
-            const detectives = getDetectives(gamestate);
-            revealMisterX(gamestate);
-
-            const any_detective_found_mister_x = detectives?.find(detective => detective.current_node === mister_x?.current_node);
-            if (any_detective_found_mister_x) {
-                detectivesWon(gamestate);
-            } else {
-                misterXWon(gamestate);
-            }
-        }
     }, [playerId, gamestate])
 
     function makeMove(to_node: number) {
+        if (gameover) {
+            return;
+        }
+
         if (!gamestate || !playerId) {
             onWarn("Kein aktiver Spielteilnehmer");
             return;
@@ -205,43 +184,6 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
         setselectedTicket(null);
     }
 
-    function detectivesWon(new_gamestate: GameState) {
-        if (!new_gamestate) {
-            return;
-        }
-
-        const misterX = getMisterX(new_gamestate);
-        if (!misterX) {
-            return;
-        }
-
-        misterX.current_node = null;
-    }
-
-    function misterXWon(new_gamestate: GameState) {
-        if (!new_gamestate) {
-            return;
-        }
-
-        const misterX = getMisterX(new_gamestate);
-        if (!misterX) {
-            return;
-        }
-    }
-
-    function revealMisterX(new_gamestate: GameState) {
-        if (!new_gamestate) {
-            return;
-        }
-
-        const misterX = getMisterX(new_gamestate);
-        if (!misterX) {
-            return;
-        }
-
-        const pos = misterX.current_node;
-    }
-
     function chooseRole(role: "mister_x" | "detektiv" | null) {
         if (playerId === null) return;
 
@@ -283,7 +225,7 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
 
     return <div className="InGame">
         <div className="MainPanel">
-            <Gameboard playerId={playerId} gamestate={gamestate} lastMisterXShowPos={lastMisterXShowPos} selectedTicket={selectedTicket} makeMove={makeMove} nodeSize={nodeSize} bgImageBase64={bgImageBase64} resetView={resetView}></Gameboard>
+            <Gameboard playerId={playerId} gamestate={gamestate} lastMisterXShowPos={lastMisterXShowPos} selectedTicket={gameover ? null : selectedTicket} makeMove={makeMove} nodeSize={nodeSize} bgImageBase64={bgImageBase64} resetView={resetView}></Gameboard>
             <div className="GameControlButtons" hidden={!(gamestate?.info.status === "laufend" && gamestate?.info.current_round === 0)}>
                 <button
                     disabled={playerId === null}
@@ -305,7 +247,12 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
                     </div>
 
                     {activeTab == 0 && <>
-                        {gameover && <p>Game Over</p>}
+                        {gameover && (
+                            <div className="GameResult" role="status">
+                                <h2>Spiel beendet</h2>
+                                <p>{endCause ? gameEndMessages[endCause] : "Das Spiel wurde abgebrochen."}</p>
+                            </div>
+                        )}
                         <GameInfos
                             gameover={gameover}
                             turn_order={getTurnOrderLabels(gamestate) ?? []}
@@ -314,11 +261,11 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
                             mister_x_show={mister_x_show}>
                         </GameInfos>
 
-                        <div className="Ticketbuttons">
+                        <div className="Ticketbuttons" inert={gameover}>
                             {
                                 getPlayer(gamestate, playerId)?.tickets.map((ticket, _index) =>
                                     <TicketButton key={ticket.ticket_type_id}
-                                        ticket={ticket} selectedTicket={selectedTicket}
+                                        ticket={ticket} selectedTicket={gameover ? null : selectedTicket}
                                         bobbby_round={getActivePlayer(gamestate)?.player_type === "bobby"}
                                         onClick={handleSelectTicket}>
                                     </TicketButton>)

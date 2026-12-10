@@ -360,6 +360,15 @@ input {
     display: flex;
     gap: 0.5em;
   }
+
+  .GameResult {
+    background-color: var(--input-color);
+    border: 1px solid #555;
+    border-radius: 0.5em;
+    padding: 10px;
+    align-self: stretch;
+    text-align: center;
+  }
 }
 
 @keyframes rotate {
