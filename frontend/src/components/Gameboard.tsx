@@ -128,13 +128,27 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
                     <circle
                         className="DefaultCursor"
                         fill="none"
-                        stroke="#ffffff"
-                        strokeWidth={2}
-                        strokeLinecap="round"
-                        strokeDasharray="5,5"
+                        stroke="white"
+                        strokeWidth={2.5}
+                        strokeLinecap="square"
+                        strokeDasharray="1,2"
+                        strokeDashoffset={-1}
+                        pathLength={2.5 * 12}
                         cx={50}
                         cy={50 + mapVehicles(gamestate).length * 30}
-                        r={10}
+                        r={12}
+                    />
+                    <circle
+                        className="DefaultCursor"
+                        fill="none"
+                        stroke="crimson"
+                        strokeWidth={2.5}
+                        strokeLinecap="square"
+                        strokeDasharray="1,2"
+                        pathLength={2.5 * 12}
+                        cx={50}
+                        cy={50 + mapVehicles(gamestate).length * 30}
+                        r={12}
                     />
                     <text
                         className="DefaultCursor VehicleLegend"
