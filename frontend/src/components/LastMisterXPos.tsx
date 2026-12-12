@@ -26,6 +26,7 @@ export function LastMisterXPos({ node, nodeSize, zoom }: LastMisterXPosProps) {
         {colors.map((color, i) => (
             <circle
                 key={i}
+                visibility={node === null ? "hidden" : ""}
                 className={"LastMisterXPos"}
                 cx={0.5 * size}
                 cy={0.5 * size}
