@@ -62,13 +62,12 @@ export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x
     }
 
     if (scale > 1.0) {
-        size *= scale;
+        size = Math.min(size * scale, 200);
         fontSize *= scale;
     }
 
-    if (scale >= 1.5) {
+    if (scale >= 2.0) {
         Icon = SimpleNode;
-        fontSize = 35 * scale;
     }
 
     return <g>
