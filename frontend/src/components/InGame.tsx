@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Socket } from "socket.io-client";
 import { getActivePlayer, getMisterX, getNode, getPlayer, getTurnOrderLabels, isGameOver } from './GameStateHelpers.tsx';
 import GameInfos from './GameInfos.tsx';
-import type { GameState, Move, Ticket } from '../interfaces.ts';
+import type { GameState, MapNode, Move, Ticket } from '../interfaces.ts';
 import Gameboard from './Gameboard.tsx';
 import TicketButton from './TicketButton.tsx';
 import LobbyInfos from './LobbyInfos.tsx';
@@ -11,6 +11,7 @@ import RoomEditor from './RoomEditor.tsx';
 import Chat from './Chat.tsx';
 import Feedback from './Feedback.tsx';
 import { role_to_role_label } from './GameboardMappings.tsx';
+import { NodeSearch } from './NodeSearch.tsx';
 
 type InGameProps = {
     active: boolean,
@@ -35,6 +36,8 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
     const [bgImageBase64, setBgImageBase64] = useState<string | null>(null);
     const [resetView, setResetView] = useState<boolean>(false);
     const [feedbackSubmitted, setFeedbackSubmitted] = useState<number[]>([]);
+    const [nodeSearchOpen, setNodeSearchOpen] = useState<boolean>(false);
+    const [nodeToSearch, setNodeToSearch] = useState<MapNode | null>(null);
 
     const mister_x_show = [4, 9, 14, 19];
 
@@ -131,6 +134,23 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
         setAccountBarHeader(`${gamestate?.info.status === "lobby" ? "Raumeditor: " : ""}Raum ${gamestate?.info.room_id} - ${gamestate?.info.map_name}`);
     }, [playerId, gamestate])
 
+    useEffect(() => {
+        function handleKeyPress(e: KeyboardEvent) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+                e.preventDefault();
+                setNodeSearchOpen(true);
+            } else if (e.key === "Escape") {
+                e.preventDefault();
+                setNodeSearchOpen(false);
+            }
+        }
+
+        document.addEventListener("keydown", handleKeyPress);
+        return () => {
+            document.removeEventListener("keydown", handleKeyPress);
+        }
+    }, [active])
+
     function makeMove(to_node: number) {
         if (gameover) {
             return;
@@ -221,13 +241,19 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
         });
     }
 
+    function findNode(num: number | null) {
+        const node = gamestate?.nodes.find(n => n.number === num) ?? null;
+        setNodeToSearch(node);
+    }
+
     if (!active || !playerId) {
         return null
     }
 
     return <div className="InGame">
         <div className="MainPanel">
-            <Gameboard playerId={playerId} gamestate={gamestate} lastMisterXShowPos={lastMisterXShowPos} selectedTicket={gameover ? null : selectedTicket} makeMove={makeMove} nodeSize={nodeSize} bgImageBase64={bgImageBase64} resetView={resetView}></Gameboard>
+            <Gameboard playerId={playerId} gamestate={gamestate} lastMisterXShowPos={lastMisterXShowPos} selectedTicket={gameover ? null : selectedTicket} makeMove={makeMove} nodeSize={nodeSize} bgImageBase64={bgImageBase64} resetView={resetView} nodeToSearch={nodeToSearch}></Gameboard>
+            <NodeSearch nodeSearchOpen={nodeSearchOpen} setNodeSearchOpen={setNodeSearchOpen} onChange={findNode}></NodeSearch>
             <div className="GameControlButtons" hidden={!(gamestate?.info.status === "laufend" && gamestate?.info.current_round === 0)}>
                 <button
                     disabled={playerId === null}

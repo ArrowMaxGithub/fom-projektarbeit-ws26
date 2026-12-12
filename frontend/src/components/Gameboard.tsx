@@ -1,8 +1,8 @@
 import { useRef, useState, useEffect, type MouseEvent } from 'react'
-import type { GameState, Ticket } from '../interfaces.ts'
+import type { GameState, MapNode, Ticket } from '../interfaces.ts'
 import { NodeState } from './NodeState.tsx';
 import { getNode, getNodeStates, getPlayerPerspective, isGameOver } from './GameStateHelpers.tsx';
-import MapNode from './Mapnode.tsx';
+import Mapnode from './Mapnode.tsx';
 import { mapConnections, mapNodes, mapPlayers, mapVehicles, type ConnectionData, type NodeData, type PlayerData, type VehicleData } from './GameboardMappings.tsx';
 import { PlayerFigure } from './PlayerFigure.tsx';
 import { VehicleLegend } from './VehicleLegend.tsx';
@@ -17,10 +17,11 @@ type GameboardProps = {
     nodeSize: number,
     bgImageBase64: string | null,
     resetView: boolean,
+    nodeToSearch: MapNode | null,
     makeMove: (to_node: number) => void,
 }
 
-export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, selectedTicket, nodeSize, bgImageBase64, resetView, makeMove }: GameboardProps) {
+export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, selectedTicket, nodeSize, bgImageBase64, resetView, nodeToSearch, makeMove }: GameboardProps) {
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [isDragging, setIsDragging] = useState<boolean>(false);
     const [center, setCenter] = useState<number[]>([1000, 1000]);
@@ -40,9 +41,16 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
         const width = gamestate.info.map_dimensions[0];
         const height = gamestate.info.map_dimensions[0];
         setCenter([width / 2, height / 2]);
-        setZoom(1.0);
         setView(width);
-    }, [resetView])
+        setZoom(1.0);
+    }, [resetView, gamestate])
+
+    useEffect(() => {
+        if (nodeToSearch) {
+            setCenter([nodeToSearch.position_x, nodeToSearch.position_y]);
+        }
+        setZoom(1.0);
+    }, [nodeToSearch])
 
     useEffect(() => {
         if (!playerId || !gamestate) {
@@ -105,7 +113,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
             {
                 // Draw nodes as white numbered circles, clickable if legal dst nodes 
                 mappedNodes.map(({ id, number, vehicles, is_legal, is_current, x, y, scale }, _index) =>
-                    <MapNode key={id} id={id} number={number} vehicles={vehicles} is_legal={is_legal && !gameover} is_selected={false} x={x} y={y} size={nodeSize} onClick={makeMove} scale={scale}></MapNode>
+                    <Mapnode key={id} id={id} number={number} vehicles={vehicles} is_legal={is_legal && !gameover} is_selected={false} x={x} y={y} size={nodeSize} onClick={makeMove} scale={scale}></Mapnode>
                 )
             }
             {
