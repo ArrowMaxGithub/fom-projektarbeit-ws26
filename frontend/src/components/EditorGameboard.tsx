@@ -34,7 +34,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
     const [isDragging, setIsDragging] = useState<boolean>(false);
-    const [center, setCenter] = useState<number[]>([1000, 1000]);
+    const [center, setCenter] = useState<number[]>([500, 500]);
     const [zoom, setZoom] = useState<number>(1.0);
     const [nodeStates, setNodeStates] = useState<NodeState[]>([]);
     const [mappedConnections, setMappedConnections] = useState<ConnectionData[]>([]);
@@ -42,11 +42,11 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
     const [mappedPlayers, setMappedPlayers] = useState<PlayerData[]>([]);
     const [mappedVehicles, setMappedVehicles] = useState<VehicleData[]>([]);
 
-    const view = 2000;
+    const view = 1000;
     const viewbox = [center[0] - view * zoom / 2, center[1] - view * zoom / 2, view * zoom, view * zoom].toString();
 
     useEffect(() => {
-        setCenter([gamestate.info.map_dimensions[0] / 2, gamestate.info.map_dimensions[1] / 2]);
+        setCenter([600, 500]);
         setZoom(1.0);
     }, [resetView])
 
@@ -129,7 +129,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
         }
 
         if (isDragging) {
-            setCenter((prev) => [prev[0] - e.movementX * zoom * 1.66, prev[1] - e.movementY * zoom * 1.66])
+            setCenter((prev) => [prev[0] - e.movementX * zoom, prev[1] - e.movementY * zoom])
         }
     }
 
