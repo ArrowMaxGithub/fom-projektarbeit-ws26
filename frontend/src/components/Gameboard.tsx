@@ -56,7 +56,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
 
     useEffect(() => {
         setMappedConnections(mapConnections(gamestate, selectedTicket));
-        setMappedNodes(mapNodes(gamestate, playerId, nodeStates, []));
+        setMappedNodes(mapNodes(gamestate, playerId, nodeStates, [], zoom));
         setMappedPlayers(mapPlayers(gamestate, nodeSize, zoom));
         setMappedVehicles(mapVehicles(gamestate));
     }, [nodeStates, zoom])
@@ -104,8 +104,8 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
             }
             {
                 // Draw nodes as white numbered circles, clickable if legal dst nodes 
-                mappedNodes.map(({ id, number, vehicles, is_legal, is_current, x, y }, _index) =>
-                    <MapNode key={id} id={id} number={number} vehicles={vehicles} is_legal={is_legal && !gameover} is_selected={false} x={x} y={y} size={nodeSize} onClick={makeMove} zoom={zoom}></MapNode>
+                mappedNodes.map(({ id, number, vehicles, is_legal, is_current, x, y, scale }, _index) =>
+                    <MapNode key={id} id={id} number={number} vehicles={vehicles} is_legal={is_legal && !gameover} is_selected={false} x={x} y={y} size={nodeSize} onClick={makeMove} scale={scale}></MapNode>
                 )
             }
             {
@@ -114,7 +114,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
             }
             {
                 // Show last known Mr.X position as dotted ring around node
-                <LastMisterXPos node={mrxNode} nodeSize={nodeSize}></LastMisterXPos>
+                <LastMisterXPos node={mrxNode} nodeSize={nodeSize} zoom={zoom}></LastMisterXPos>
             }
             {
                 // Show legend of vehicles

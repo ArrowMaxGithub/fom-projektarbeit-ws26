@@ -28,11 +28,11 @@ type MapnodeProps = {
     x: number,
     y: number,
     size: number,
-    zoom: number,
+    scale: number,
     onClick: (node_id: number) => void,
 }
 
-export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x, y, size, zoom, onClick }: MapnodeProps) {
+export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x, y, size, scale, onClick }: MapnodeProps) {
     const vehiclesToNodeSvg: Record<string, SvgComponent> = {
         "1,2,3,4": NodeAll,
         "2,4": NodeBusBlack,
@@ -61,14 +61,14 @@ export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x
         className += "Unclickable ";
     }
 
-    if (zoom > 1.0) {
-        size *= zoom;
-        fontSize *= zoom;
+    if (scale > 1.0) {
+        size *= scale;
+        fontSize *= scale;
     }
 
-    if (zoom >= 1.5) {
+    if (scale >= 1.5) {
         Icon = SimpleNode;
-        fontSize = 50 * zoom;
+        fontSize = 35 * scale;
     }
 
     return <g>
