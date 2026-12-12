@@ -222,9 +222,11 @@ input {
     flex-wrap: wrap;
     gap: 1em;
     padding: 0;
+    align-items: stretch;
+    justify-content: center;
 
     .LobbyGame {
-      flex: 1 1;
+      width: 400px;
       display: flex;
       flex-direction: row;
       flex-wrap: nowrap;
@@ -701,8 +703,13 @@ input {
   .Lobby,
   .Editor,
   .LandingHero,
-  .LandingFeature {
+  .LandingFeature,
+  .LobbyGameList {
     flex-direction: column !important;
+  }
+
+  .LobbyGameList {
+    align-items: center !important;
   }
 
   .LandingFeature {
