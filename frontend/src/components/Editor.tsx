@@ -5,6 +5,7 @@ import { getNextConnectionId, getNextNodeId, getNextNodeNumber, getNode, getVehi
 import { EditorTools } from "./EditorTools";
 import EditorFilters from "./EditorFilters";
 import Chat from "./Chat";
+import { NodeSearch } from "./NodeSearch";
 
 type EditorProps = {
     active: boolean,
@@ -34,7 +35,8 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
     const [nodeSize, setNodeSize] = useState<number>(80);
     const [connToAdd, setConnToAdd] = useState<Connection | null>(null);
     const [connToRemove, setConnToRemove] = useState<Connection | null>(null);
-    const [searchOpen, setSearchOpen] = useState<boolean>(false);
+    const [nodeSearchOpen, setNodeSearchOpen] = useState<boolean>(false);
+    const [nodeToSearch, setNodeToSearch] = useState<MapNode | null>(null);
 
     const SAVE_INTERVAL = 30_000;
 
@@ -62,7 +64,10 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
                 save();
             } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
                 e.preventDefault();
-                setSearchOpen(true);
+                setNodeSearchOpen(true);
+            } else if (e.key === "Escape") {
+                e.preventDefault();
+                setNodeSearchOpen(false);
             }
         }
 
@@ -70,7 +75,7 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
         return () => {
             document.removeEventListener("keydown", handleKeyPress);
         }
-    }, [active, gamestate, historyIndex])
+    }, [active, gamestate])
 
     useEffect(() => {
         function onImport(map: ExportedMap) {
@@ -489,6 +494,8 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
         setBgImageBase64(null);
         setConnToAdd(null);
         setConnToRemove(null);
+        setNodeSearchOpen(false);
+        setNodeToSearch(null);
     }
 
     function handleExportMap() {
@@ -555,9 +562,15 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
         reader.readAsDataURL(file);
     }
 
+    function findNode(num: number | null) {
+        const node = gamestate.nodes.find(n => n.number === num) ?? null;
+        setNodeToSearch(node);
+    }
+
     return <div className="Editor">
         <div className="MainPanel">
-            <EditorGameboard gamestate={gamestate} selectedTicket={selectedTicket} selectedNodes={selectedNodes} onClickNode={handleNodeClick} onClickMap={handleMapClick} onMoveMap={handleMapMove} onAcceptConnection={handleAcceptConnection} onDeleteConnection={handleRejectConnection} connContextmenu={connContextMenu} nodeToMove={nodeToMove} errorConn={errorConn} resetView={resetView} bgImageBase64={bgImageBase64} nodeSize={nodeSize} connToAdd={connToAdd} connToRemove={connToRemove}></EditorGameboard>
+            <EditorGameboard gamestate={gamestate} selectedTicket={selectedTicket} selectedNodes={selectedNodes} onClickNode={handleNodeClick} onClickMap={handleMapClick} onMoveMap={handleMapMove} onAcceptConnection={handleAcceptConnection} onDeleteConnection={handleRejectConnection} connContextmenu={connContextMenu} nodeToMove={nodeToMove} errorConn={errorConn} resetView={resetView} bgImageBase64={bgImageBase64} nodeSize={nodeSize} connToAdd={connToAdd} connToRemove={connToRemove} nodeToSearch={nodeToSearch}></EditorGameboard>
+            <NodeSearch nodeSearchOpen={nodeSearchOpen} setNodeSearchOpen={setNodeSearchOpen} onChange={findNode}></NodeSearch>
         </div>
         <div className="SidePanel">
             <div className="SidePanelTop">

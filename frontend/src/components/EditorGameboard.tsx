@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, type MouseEvent } from 'react'
-import type { Connection, GameState, Player, Ticket, Vehicle } from '../interfaces.ts'
+import type { Connection, GameState, MapNode, Player, Ticket, Vehicle } from '../interfaces.ts'
 import { NodeState } from './NodeState.tsx';
 import { getNode, getNodeStates, getPlayerPerspective, isSameConnection } from './GameStateHelpers.tsx';
 import Mapnode from './Mapnode.tsx';
@@ -22,6 +22,7 @@ type EditorGameboardProps = {
     nodeSize: number,
     connToAdd: Connection | null,
     connToRemove: Connection | null,
+    nodeToSearch: MapNode | null,
     onClickNode: (node_id: number) => void,
     onClickMap: (mapX: number, mapY: number) => void,
     onMoveMap: (mapX: number, mapY: number) => void,
@@ -29,7 +30,7 @@ type EditorGameboardProps = {
     onDeleteConnection: () => void,
 }
 
-export default function EditorGameboard({ gamestate, selectedTicket, selectedNodes, connContextmenu, nodeToMove, errorConn, resetView, bgImageBase64, nodeSize, connToAdd, connToRemove, onClickNode, onClickMap, onMoveMap, onAcceptConnection, onDeleteConnection }: EditorGameboardProps) {
+export default function EditorGameboard({ gamestate, selectedTicket, selectedNodes, connContextmenu, nodeToMove, errorConn, resetView, bgImageBase64, nodeSize, connToAdd, connToRemove, nodeToSearch, onClickNode, onClickMap, onMoveMap, onAcceptConnection, onDeleteConnection }: EditorGameboardProps) {
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
     const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -48,6 +49,13 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
         setCenter([gamestate.info.map_dimensions[0] / 2, gamestate.info.map_dimensions[1] / 2]);
         setZoom(1.0);
     }, [resetView])
+
+    useEffect(() => {
+        if (nodeToSearch) {
+            setCenter([nodeToSearch.position_x, nodeToSearch.position_y]);
+        }
+        setZoom(1.0);
+    }, [nodeToSearch])
 
     useEffect(() => {
         const perspective = getPlayerPerspective(gamestate, 1);
