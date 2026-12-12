@@ -334,6 +334,11 @@ input {
       background-color: rgb(74, 74, 74);
     }
   }
+
+  .EditorSaveButtons {
+    display: flex;
+    gap: 5px;
+  }
 }
 
 .NodeSearch {

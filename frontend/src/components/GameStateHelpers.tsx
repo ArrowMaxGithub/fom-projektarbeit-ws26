@@ -319,6 +319,44 @@ export function isEndingConnection(gamestate: GameState, conn: Connection): numb
     return [];
 }
 
+export function splitExistingConnections(gamestate: GameState, conn: Connection) {
+    const vehicle = conn.vehicle_id;
+    const connections = gamestate.connections.filter(c => c.vehicle_id === vehicle && c !== conn);
+    const nodes = [conn.from_node_id, conn.to_node_id];
+
+    for (let c of connections) {
+        const other_nodes = c.via;
+        for (let n of nodes) {
+            const index = other_nodes.indexOf(n);
+            if (index !== -1) {
+                console.log(`Splitting connection from ${c.from_node_id} to ${c.to_node_id} at node ${n}`);
+
+                const connA: Connection = {
+                    connection_id: c.connection_id,
+                    from_node_id: c.from_node_id,
+                    to_node_id: n,
+                    vehicle_id: c.vehicle_id,
+                    via: c.via.slice(0, index)
+                };
+
+                const connB: Connection = {
+                    connection_id: getNextConnectionId(gamestate),
+                    from_node_id: n,
+                    to_node_id: c.to_node_id,
+                    vehicle_id: c.vehicle_id,
+                    via: c.via.slice(index + 1, undefined)
+                };
+
+                console.log(`connA: from ${connA.from_node_id} to ${connA.to_node_id} via ${connA.via}`);
+                console.log(`connB: from ${connB.from_node_id} to ${connB.to_node_id} via ${connB.via}`);
+
+                gamestate.connections[connA.connection_id] = connA;
+                gamestate.connections[connB.connection_id] = connB;
+            }
+        }
+    };
+}
+
 export function eraseConnection(gamestate: GameState, conn: Connection): Connection[] {
     return gamestate.connections.filter(c => {
         if (!c) return null;
