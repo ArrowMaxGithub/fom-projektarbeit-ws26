@@ -34,13 +34,9 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
     const [nodeSize, setNodeSize] = useState<number>(80);
     const [connToAdd, setConnToAdd] = useState<Connection | null>(null);
     const [connToRemove, setConnToRemove] = useState<Connection | null>(null);
+    const [searchOpen, setSearchOpen] = useState<boolean>(false);
 
     const SAVE_INTERVAL = 30_000;
-
-    useEffect(() => {
-        const interval = setInterval(() => save(), SAVE_INTERVAL);
-        return () => clearInterval(interval);
-    }, [active, gamestate, historyIndex]);
 
     function save() {
         if (active) {
@@ -53,6 +49,28 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
             onInfo("Karte gespeichert");
         }
     }
+
+    useEffect(() => {
+        const interval = setInterval(() => save(), SAVE_INTERVAL);
+        return () => clearInterval(interval);
+    }, [active, gamestate, historyIndex]);
+
+    useEffect(() => {
+        function handleKeyPress(e: KeyboardEvent) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                save();
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+                e.preventDefault();
+                setSearchOpen(true);
+            }
+        }
+
+        document.addEventListener("keydown", handleKeyPress);
+        return () => {
+            document.removeEventListener("keydown", handleKeyPress);
+        }
+    }, [active, gamestate, historyIndex])
 
     useEffect(() => {
         function onImport(map: ExportedMap) {
