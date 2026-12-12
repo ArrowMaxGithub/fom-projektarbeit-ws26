@@ -1,7 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import type { Connection, ExportedMap, GameState, MapNode, Ticket } from "../interfaces";
 import EditorGameboard, { defaultEditorGameState } from "./EditorGameboard";
-import { getNextConnectionId, getNextNodeId, getNextNodeNumber, getNode, getVehicleByName, isCrossingConnection, isEndingConnection, isOverlappingConnection, isSameConnection, repopulateIds } from "./GameStateHelpers";
+import { getNextConnectionId, getNextNodeId, getNextNodeNumber, getNode, getVehicleByName, isCrossingConnection, isEndingConnection, isOverlappingConnection, isSameConnection, repopulateIds, splitExistingConnections } from "./GameStateHelpers";
 import { EditorTools } from "./EditorTools";
 import EditorFilters from "./EditorFilters";
 import Chat from "./Chat";
@@ -356,6 +356,7 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
         setGameState(prev => {
             if (activeTool === "add_conn") {
                 prev.connections[activeConn.connection_id] = activeConn;
+                splitExistingConnections(gamestate, activeConn);
             } else {
                 prev.connections = prev.connections.filter(c => !isSameConnection(c, activeConn));
             }
@@ -601,7 +602,7 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
                     <button onClick={() => confirm(`Soll die Karte ${mapName} importiert werden?`) ? handleImportMap() : null}>Karte importieren</button>
                     <button onClick={() => confirm(`Soll die Karte ${mapName} zurückgesetzt werden?`) ? handleResetEditor() : null}>Karte zurücksetzen</button>
                     <button onClick={() => confirm(`Soll die Karte ${mapName} final exportiert werden?`) ? handleExportMap() : null}>Karte exportieren</button>
-                    <div>
+                    <div className="EditorSaveButtons">
                         <button disabled={historyIndex < 1} onClick={restoreLastHistory}>←</button>
                         <button onClick={save}>💾</button>
                         <button disabled={historyIndex >= gamestateHistory.length - 1} onClick={restoreNextHistory}>→</button>
