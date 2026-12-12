@@ -131,7 +131,8 @@ export function mapPlayers(gamestate: GameState | null, nodeSize: number, zoom: 
             return undefined;
         }
 
-        const nudge = 0.5 * nodeSize * zoom + 10;
+        const scale = Math.max(1.0, zoom);
+        const nudge = 0.5 * nodeSize * scale + 10;
         const color = getPlayerColor(player.name)
         const role = role_to_role_label(player.role);
 
@@ -142,7 +143,7 @@ export function mapPlayers(gamestate: GameState | null, nodeSize: number, zoom: 
             color,
             x: current_node.position_x + nudge,
             y: current_node.position_y - 20,
-            scale: zoom,
+            scale,
         };
     }).filter(data => data !== undefined) ?? [];
 
@@ -158,9 +159,10 @@ export interface NodeData {
     is_selected: boolean;
     x: number,
     y: number,
+    scale: number,
 }
 
-export function mapNodes(gamestate: GameState | null, playerId: number | null, nodeStates: NodeState[], selectedNodes: number[]): NodeData[] {
+export function mapNodes(gamestate: GameState | null, playerId: number | null, nodeStates: NodeState[], selectedNodes: number[], zoom: number): NodeData[] {
     return gamestate?.nodes.map(n => n).map((node, index) => {
         const perspective = getPlayerPerspective(gamestate, playerId);
         const active_player = getActivePlayer(gamestate);
@@ -173,6 +175,8 @@ export function mapNodes(gamestate: GameState | null, playerId: number | null, n
         const is_selected = selectedNodes.includes(node.node_id);
         const vehicles = getVehiclesAtNode(gamestate, node.node_id) ?? [];
 
+        const scale = Math.max(1.0, zoom);
+
         return {
             id: node.node_id,
             number: node.number,
@@ -182,6 +186,7 @@ export function mapNodes(gamestate: GameState | null, playerId: number | null, n
             is_selected,
             x: node.position_x,
             y: node.position_y,
+            scale,
         };
     }) ?? [];
 }

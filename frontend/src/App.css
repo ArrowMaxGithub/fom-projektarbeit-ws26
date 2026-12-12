@@ -407,7 +407,6 @@ input {
   }
 
   .MapNodeText {
-    font-size: 1.5em;
     text-anchor: middle;
     dominant-baseline: central;
   }
