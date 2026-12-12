@@ -31,6 +31,11 @@ button:hover {
   border: 1px solid var(--input-hover-color);
 }
 
+button:disabled {
+  border: 1px solid var(--input-color) !important;
+  cursor: not-allowed !important;
+}
+
 input {
   background-color: var(--input-color);
   border: 1px solid var(--input-color);
@@ -237,6 +242,18 @@ input {
       border-radius: 0.5em;
       padding: 1em 2em;
       gap: 1em;
+
+      button {
+        transition: border 0.1s;
+      }
+
+      button:hover {
+        border: 1px solid #b6b7bc;
+      }
+
+      button:disabled {
+        border: black 1px solid !important;
+      }
     }
 
     .RoomName {
