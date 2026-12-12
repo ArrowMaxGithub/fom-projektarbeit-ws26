@@ -60,7 +60,7 @@ function App() {
     }
 
     function onLobby(rooms: GameInfo[]) {
-      setRooms(rooms);
+      setRooms(rooms.sort((a, b) => a.room_id - b.room_id));
     }
 
     // Register callbacks in response to specific events
