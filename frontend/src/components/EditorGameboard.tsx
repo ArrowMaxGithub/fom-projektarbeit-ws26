@@ -70,7 +70,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
         }
 
         setMappedConnections(mapConnections(tempGamestate, selectedTicket));
-        setMappedNodes(mapNodes(tempGamestate, editorPlayer.player_id, nodeStates, selectedNodes));
+        setMappedNodes(mapNodes(tempGamestate, editorPlayer.player_id, nodeStates, selectedNodes, zoom));
         setMappedPlayers(mapPlayers(tempGamestate, nodeSize, zoom));
         setMappedVehicles(mapVehicles(tempGamestate));
 
@@ -86,7 +86,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
 
     useEffect(() => {
         setMappedConnections(mapConnections(gamestate, selectedTicket));
-        setMappedNodes(mapNodes(gamestate, editorPlayer.player_id, nodeStates, selectedNodes));
+        setMappedNodes(mapNodes(gamestate, editorPlayer.player_id, nodeStates, selectedNodes, zoom));
         setMappedPlayers(mapPlayers(gamestate, nodeSize, zoom));
         setMappedVehicles(mapVehicles(gamestate));
 
@@ -150,7 +150,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
                 // Draw nodes as white numbered circles, clickable if legal dst nodes 
 
                 mappedNodes.map(({ id, number, vehicles, is_legal, is_selected, x, y }, _index) =>
-                    <Mapnode key={id} id={id} number={number} vehicles={vehicles} is_legal={isPlaying ? is_legal : true} is_selected={is_selected} x={x} y={y} size={nodeSize} onClick={onClickNode} zoom={zoom}></Mapnode>
+                    <Mapnode key={id} id={id} number={number} vehicles={vehicles} is_legal={isPlaying ? is_legal : true} is_selected={is_selected} x={x} y={y} size={nodeSize} onClick={onClickNode} scale={zoom}></Mapnode>
                 )
             }
             {
