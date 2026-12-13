@@ -563,9 +563,23 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
         reader.readAsDataURL(file);
     }
 
-    function findNode(num: number | null) {
-        const node = gamestate.nodes.find(n => n.number === num) ?? null;
-        setNodeToSearch(node);
+    function findNode(searchText: string) {
+        if (searchText.length == 0) {
+            return;
+        }
+
+        const num = parseInt(searchText);
+        const node = gamestate?.nodes.find(n => n.number === num) ?? null;
+        const playerNodeId = gamestate?.players.find(p => p.name.toLowerCase().startsWith(searchText.toLowerCase()))?.current_node ?? null;
+        const playerNode = getNode(gamestate, playerNodeId);
+
+        if (node) {
+            setNodeToSearch(node);
+        } else if (playerNode) {
+            setNodeToSearch(playerNode)
+        } else {
+            setNodeToSearch(null);
+        }
     }
 
     return <div className="Editor">
