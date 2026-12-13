@@ -228,6 +228,8 @@ input {
     padding: 0;
     align-items: stretch;
     justify-content: center;
+    overflow: scroll;
+    max-height: 85vh;
 
     .LobbyGame {
       width: 400px;
@@ -751,6 +753,7 @@ input {
 
   .LobbyGameList {
     align-items: center !important;
+    max-height: unset !important;
   }
 
   .LandingFeature {
