@@ -32,7 +32,7 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
     const [mapName, setmapName] = useState<string>("");
     const [resetView, setResetView] = useState<boolean>(false);
     const [bgImageBase64, setBgImageBase64] = useState<string | null>(null);
-    const [nodeSize, setNodeSize] = useState<number>(80);
+    const [nodeSize, setNodeSize] = useState<number>(40);
     const [connToAdd, setConnToAdd] = useState<Connection | null>(null);
     const [connToRemove, setConnToRemove] = useState<Connection | null>(null);
     const [nodeSearchOpen, setNodeSearchOpen] = useState<boolean>(false);

@@ -52,7 +52,7 @@ export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x
 
     const key = vehicles.join(",");
     let Icon = vehiclesToNodeSvg[key] ?? Node;
-    let fontSize = 25;
+    let fontSize = 15;
 
     let className = "MapNodeText ";
     if (is_legal) {

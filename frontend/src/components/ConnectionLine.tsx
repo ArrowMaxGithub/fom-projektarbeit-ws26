@@ -14,6 +14,6 @@ export function ConnectionLine({ id, x1, y1, x2, y2, color }: ConnectionLineProp
         x2={x2}
         y2={y2}
         stroke={color}
-        strokeWidth={4}>
+        strokeWidth={6}>
     </line>
 }

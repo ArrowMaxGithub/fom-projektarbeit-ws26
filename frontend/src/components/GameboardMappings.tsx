@@ -59,7 +59,7 @@ export function mapConnections(gamestate: GameState | null, selectedTicket: Tick
             const next = parts[i + 1];
 
             const conn_count = addEntry(dict, current, next);
-            const nudge = 10 * (conn_count - 1);
+            const nudge = 6 * (conn_count - 1);
             let color = vehicleNameToColor(vehicle.name);
             const legalForSelectedTicket = selectedTicket?.allowed_vehicles.find(v => v.vehicle_id === vehicle.vehicle_id);
 

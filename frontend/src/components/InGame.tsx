@@ -32,7 +32,7 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
     const [revealedPositions, setRevealedPositions] = useState<Record<number, number>>({});
     const [selectedTicket, setselectedTicket] = useState<Ticket | null>(null);
     const [activeTab, setActiveTab] = useState<number>(0);
-    const [nodeSize, setNodeSize] = useState<number>(80);
+    const [nodeSize, setNodeSize] = useState<number>(40);
     const [bgImageBase64, setBgImageBase64] = useState<string | null>(null);
     const [resetView, setResetView] = useState<boolean>(false);
     const [feedbackSubmitted, setFeedbackSubmitted] = useState<number[]>([]);
