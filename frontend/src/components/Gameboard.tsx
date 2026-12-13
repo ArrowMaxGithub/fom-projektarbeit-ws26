@@ -64,7 +64,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
     useEffect(() => {
         setMappedConnections(mapConnections(gamestate, selectedTicket));
         setMappedNodes(mapNodes(gamestate, playerId, nodeStates, [], zoom));
-        setMappedPlayers(mapPlayers(gamestate, nodeSize, zoom));
+        setMappedPlayers(mapPlayers(gamestate, playerId, nodeSize, zoom));
         setMappedVehicles(mapVehicles(gamestate));
     }, [nodeStates, zoom])
 
@@ -117,7 +117,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
             }
             {
                 // Show player name and role below player's current node
-                mappedPlayers.map(({ id, color, x, y, scale }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y} scale={scale}></   PlayerFigure>)
+                mappedPlayers.map(({ id, color, x, y, scale, isPlayer }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y} scale={scale} isPlayer={isPlayer}></   PlayerFigure>)
             }
             {
                 // Show last known Mr.X position as dotted ring around node
