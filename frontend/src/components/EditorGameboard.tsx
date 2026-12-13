@@ -54,7 +54,6 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
         if (nodeToSearch) {
             setCenter([nodeToSearch.position_x, nodeToSearch.position_y]);
         }
-        setZoom(1.0);
     }, [nodeToSearch])
 
     useEffect(() => {

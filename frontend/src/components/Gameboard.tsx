@@ -43,13 +43,12 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
         setCenter([width / 2, height / 2]);
         setView(width);
         setZoom(1.0);
-    }, [resetView, gamestate])
+    }, [resetView])
 
     useEffect(() => {
         if (nodeToSearch) {
             setCenter([nodeToSearch.position_x, nodeToSearch.position_y]);
         }
-        setZoom(1.0);
     }, [nodeToSearch])
 
     useEffect(() => {
