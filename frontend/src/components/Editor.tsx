@@ -591,7 +591,7 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
             <div className="SidePanelTop">
                 <div className="EditorSettings">
                     <form>
-                        <label htmlFor="MapNameInput">Kartenname: </label>
+                        <label htmlFor="MapNameInput"><abbr title="Maximal 20 Alphanumerische Zeichen">Kartenname</abbr>: </label>
                         <input
                             id="MapNameInput"
                             value={mapName}
@@ -602,24 +602,24 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
                         />
                     </form>
                     <form>
-                        <label htmlFor="MapWidth">Kartenbreite: </label>
+                        <label htmlFor="MapWidth"><abbr title="Abhängig von Hintergrundgröße zwischen 1000 und 4000">Kartenbreite</abbr>: </label>
                         <input id="MapWidth" type="number" onChange={(e) => handleWidthChange(e.target.valueAsNumber)} value={gamestate.info.map_dimensions[0]} />
                     </form>
                     <form>
-                        <label htmlFor="MapHeight">Kartenhöhe: </label>
+                        <label htmlFor="MapHeight"><abbr title="Abhängig von Hintergrundgröße zwischen 1000 und 4000">Kartenhöhe</abbr>: </label>
                         <input id="MapHeight" type="number" onChange={(e) => handleHeightChange(e.target.valueAsNumber)} value={gamestate.info.map_dimensions[1]} />
                     </form>
                     <form>
-                        <label htmlFor="MapBackground">Hintergrundbild: </label>
+                        <label htmlFor="MapBackground"><abbr title="Am besten geeignet sind Bilder in Graustufen">Hintergrundbild</abbr>: </label>
                         <input id="MapBackground" type="file" onChange={(e) => handleBackgroundChange(e.target.files)} />
                     </form>
-                    <button onClick={() => confirm(`Soll die Karte ${mapName} importiert werden?`) ? handleImportMap() : null}>Karte importieren</button>
-                    <button onClick={() => confirm(`Soll die Karte ${mapName} zurückgesetzt werden?`) ? handleResetEditor() : null}>Karte zurücksetzen</button>
-                    <button onClick={() => confirm(`Soll die Karte ${mapName} final exportiert werden?`) ? handleExportMap() : null}>Karte exportieren</button>
+                    <button title="Karte anhand des eingegebenen Kartennamens importieren" onClick={() => confirm(`Soll die Karte ${mapName} importiert werden?`) ? handleImportMap() : null}>Karte importieren</button>
+                    <button title="Karte verwerfen und Map Editor zurücksetzen" onClick={() => confirm(`Soll die Karte ${mapName} zurückgesetzt werden?`) ? handleResetEditor() : null}>Karte zurücksetzen</button>
+                    <button title="Karte fertigstellen und als neue Version hochladen" onClick={() => confirm(`Soll die Karte ${mapName} final exportiert werden?`) ? handleExportMap() : null}>Karte exportieren</button>
                     <div className="EditorSaveButtons">
-                        <button disabled={historyIndex < 1} onClick={restoreLastHistory}>←</button>
-                        <button onClick={save}>💾</button>
-                        <button disabled={historyIndex >= gamestateHistory.length - 1} onClick={restoreNextHistory}>→</button>
+                        <button title="Letzten Stand wiederherstellen" disabled={historyIndex < 1} onClick={restoreLastHistory}>←</button>
+                        <button title="Stand abspeichern" onClick={save}>💾</button>
+                        <button title="nächsten Stand wiederherstellen" disabled={historyIndex >= gamestateHistory.length - 1} onClick={restoreNextHistory}>→</button>
 
                     </div>
                 </div>
