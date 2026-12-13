@@ -1,7 +1,6 @@
-const PLAYER_COLORS = Array.from(
-    { length: 50 },
-    (_, i) => `hsl(${(i * 137) % 360} ${65 + (i % 3) * 10}% ${45 + (i % 5) * 5}%)`
-);
+const PLAYER_COLORS = [
+    '#e6194B', '#3cb44b', '#ffe119', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6', '#bfef45', '#469990', '#dcbeff', '#9A6324', '#800000', '#aaffc3', '#808000',
+];
 
 export function getPlayerColor(name: string): string {
     let hash = 0;
