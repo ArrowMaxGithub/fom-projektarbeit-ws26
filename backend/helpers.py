@@ -498,13 +498,13 @@ def get_map_connections(cursor, map_id) -> list[Connection]:
     rows = cursor.execute(
         t"""
         WITH RECURSIVE complete_line AS (
-            SELECT v.id, v.id_startknoten, CAST(NULL as int) as via, v.id_zielknoten, v.halt_start, v.halt_ziel, v.id_verkehrsmittel
+            SELECT v.id AS vid, v.id AS cid, v.id_startknoten, CAST(NULL as int) as via, v.id_zielknoten, v.halt_start, v.halt_ziel, v.id_verkehrsmittel
             FROM verbindung as v
             WHERE v.halt_start = TRUE
 
             UNION ALL
 
-            SELECT cl.id, cl.id_startknoten, v.id_startknoten, v.id_zielknoten, cl.halt_start, v.halt_ziel, v.id_verkehrsmittel
+            SELECT v.id AS vid, cl.cid, cl.id_startknoten, v.id_startknoten, v.id_zielknoten, cl.halt_start, v.halt_ziel, v.id_verkehrsmittel
             FROM verbindung as v
             JOIN complete_line as cl ON
                 cl.id_zielknoten = v.id_startknoten AND
@@ -512,21 +512,21 @@ def get_map_connections(cursor, map_id) -> list[Connection]:
             WHERE v.halt_start = FALSE
         )
 
-        SELECT cl.id, cl.id_startknoten, cl.via, cl.id_zielknoten, cl.id_verkehrsmittel
+        SELECT cl.vid, cl.cid, cl.id_startknoten, cl.via, cl.id_zielknoten, cl.id_verkehrsmittel
         FROM knoten
         JOIN complete_line AS cl ON knoten.id = cl.id_startknoten
         WHERE 
-            knoten.id_karte = {map_id} AND
+            knoten.id_karte = 31 AND
             cl.halt_start = TRUE
-        ORDER BY cl.id, cl.via;
+        ORDER BY cl.vid;
         """
     ).fetchall()
 
     vias = {}
-    for cid, from_node, via, to_node, vehicle in rows:
-        vias.setdefault(cid, set())
+    for vid, cid, from_node, via, to_node, vehicle in rows:
+        vias.setdefault(cid, [])
         if via:
-            vias[cid].add(via)
+            vias[cid].append(via)
 
     connections = [
         Connection(
@@ -536,7 +536,7 @@ def get_map_connections(cursor, map_id) -> list[Connection]:
             vehicle_id=vehicle,
             via=vias[cid],
         )
-        for cid, from_node, via, to_node, vehicle in rows
+        for vid, cid, from_node, via, to_node, vehicle in rows
         if from_node not in vias[cid] and to_node not in vias[cid]
     ]
 
