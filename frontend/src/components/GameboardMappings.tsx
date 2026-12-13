@@ -132,7 +132,7 @@ export function mapPlayers(gamestate: GameState | null, nodeSize: number, zoom: 
         }
 
         const scale = Math.max(1.0, zoom);
-        const nudge = 0.5 * nodeSize * scale + 10;
+        const nudge = Math.min(100, 0.5 * nodeSize * scale);
         const color = getPlayerColor(player.name)
         const role = role_to_role_label(player.role);
 
@@ -142,7 +142,7 @@ export function mapPlayers(gamestate: GameState | null, nodeSize: number, zoom: 
             role,
             color,
             x: current_node.position_x + nudge,
-            y: current_node.position_y - 20,
+            y: current_node.position_y - 40,
             scale,
         };
     }).filter(data => data !== undefined) ?? [];
