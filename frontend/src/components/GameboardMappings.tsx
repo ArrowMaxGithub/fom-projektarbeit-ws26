@@ -121,9 +121,10 @@ export interface PlayerData {
     x: number,
     y: number,
     scale: number,
+    isPlayer: boolean,
 }
 
-export function mapPlayers(gamestate: GameState | null, nodeSize: number, zoom: number): PlayerData[] {
+export function mapPlayers(gamestate: GameState | null, playerId: number | null, nodeSize: number, zoom: number): PlayerData[] {
     const filtered = gamestate?.players.map(p => p).map((player, _index) => {
         const current_node = getNode(gamestate, player.current_node);
 
@@ -144,6 +145,7 @@ export function mapPlayers(gamestate: GameState | null, nodeSize: number, zoom: 
             x: current_node.position_x + nudge,
             y: current_node.position_y - 40,
             scale,
+            isPlayer: player.player_id === playerId,
         };
     }).filter(data => data !== undefined) ?? [];
 

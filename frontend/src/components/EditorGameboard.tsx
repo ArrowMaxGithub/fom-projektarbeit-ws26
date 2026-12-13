@@ -78,7 +78,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
 
         setMappedConnections(mapConnections(tempGamestate, selectedTicket));
         setMappedNodes(mapNodes(tempGamestate, editorPlayer.player_id, nodeStates, selectedNodes, zoom));
-        setMappedPlayers(mapPlayers(tempGamestate, nodeSize, zoom));
+        setMappedPlayers(mapPlayers(tempGamestate, null, nodeSize, zoom));
         setMappedVehicles(mapVehicles(tempGamestate));
 
         if (connToAdd) {
@@ -94,7 +94,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
     useEffect(() => {
         setMappedConnections(mapConnections(gamestate, selectedTicket));
         setMappedNodes(mapNodes(gamestate, editorPlayer.player_id, nodeStates, selectedNodes, zoom));
-        setMappedPlayers(mapPlayers(gamestate, nodeSize, zoom));
+        setMappedPlayers(mapPlayers(gamestate, null, nodeSize, zoom));
         setMappedVehicles(mapVehicles(gamestate));
 
     }, [nodeStates])
@@ -171,7 +171,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             }
             {
                 // Show player name and role below player's current node
-                mappedPlayers.map(({ id, color, x, y, scale }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y} scale={scale}></PlayerFigure>)
+                mappedPlayers.map(({ id, color, x, y, scale, isPlayer }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y} scale={scale} isPlayer={isPlayer}></PlayerFigure>)
             }
             {
                 // Show legend of vehicles
