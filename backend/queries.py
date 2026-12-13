@@ -1078,9 +1078,31 @@ class ExportMapQuery:
 
             # Translate editor-IDs to database-IDs via node numbers
             for c in exportmap.connections:
-                c.from_node_id = new_number_id_map[orig_id_number_map[c.from_node_id]]
-                c.to_node_id = new_number_id_map[orig_id_number_map[c.to_node_id]]
-                c.via = [new_number_id_map[orig_id_number_map[v]] for v in c.via]
+                orig_from = c.from_node_id
+                orig_to = c.from_node_id
+                orig_via = [v for v in c.via]
+
+                c.from_node_id = new_number_id_map.get(
+                    orig_id_number_map.get(c.from_node_id, None), None
+                )
+                c.to_node_id = new_number_id_map.get(
+                    orig_id_number_map.get(c.to_node_id, None), None
+                )
+                c.via = [
+                    new_number_id_map.get(orig_id_number_map.get(v, None), None)
+                    for v in c.via
+                ]
+
+                assert c.from_node_id is not None, (
+                    f"Connection from node not translated: {orig_from}"
+                )
+                assert c.to_node_id is not None, (
+                    f"Connection to node not translated: {orig_to}"
+                )
+                for i, v in enumerate(iter(orig_via)):
+                    assert c.via[i] is not None, (
+                        f"Connection to node not translated: {v}"
+                    )
 
             connections = get_all_segements(exportmap.connections)
             rows = cursor.executemany(
