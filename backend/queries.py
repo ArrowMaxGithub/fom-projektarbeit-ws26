@@ -334,6 +334,7 @@ class RoomSettingsQuery(Query):
             )
 
             self.gamestate = get_gamestate(cursor, settings.game_id)
+            self.background = get_background(cursor, settings.map_id)
 
     async def fullfill(self, sio: FastAPISocketIO):
         await sio.emit("gamestate", self.gamestate, room=str(self.settings.game_id))

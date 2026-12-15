@@ -374,6 +374,7 @@ input {
 
   .GameControlButtons {
     display: flex;
+    justify-content: flex-end;
     gap: 0.5em;
   }
 
@@ -394,13 +395,13 @@ input {
   .RoomEditor {
     display: flex;
     flex-direction: column;
-    allign-items: flex-start;
+    align-items: flex-start;
     gap: 10px;
 
     label {
       display: flex;
       flex-direction: column;
-      allign-items: flex-start;
+      align-items: flex-start;
       gap: 4px;
     }
   }
@@ -705,11 +706,12 @@ input {
     position: relative;
     display: flex;
     gap: 0.5em;
-    border: 1px solid #555;
+    border: 1px solid #57585d;
     border-radius: 0.5em;
     padding: 10px;
     flex-direction: row;
     align-items: center;
+    background-color: rgba(22, 23, 29, 0.75);
 
     svg {
       flex: 0 0 20px;
@@ -718,7 +720,7 @@ input {
     }
 
     .PopupDecay {
-      background-color: rgba(200, 199, 199, 0.06);
+      background-color: rgb(50, 50, 50, 0.75);
       position: absolute;
       left: 0;
       top: 0;
@@ -740,6 +742,10 @@ input {
   .AccountBarLogo svg {
     width: 30px !important;
     height: 30px !important;
+  }
+
+  .GameControlButtons {
+    justify-content: unset !important;
   }
 
   .InGame,
