@@ -12,6 +12,7 @@ import Chat from './Chat.tsx';
 import Feedback from './Feedback.tsx';
 import { role_to_role_label } from './GameboardMappings.tsx';
 import { NodeSearch } from './NodeSearch.tsx';
+import clickUrl from "../assets/click.mp3"
 
 type InGameProps = {
     active: boolean,
@@ -25,6 +26,21 @@ type InGameProps = {
     onWarn: (msg: string) => void,
     onError: (msg: string) => void,
 }
+
+const audioContext = new AudioContext();
+
+function loadSound(url: string) {
+    return fetch(url)
+        .then(function (response) {
+            return response.arrayBuffer();
+        })
+        .then(function (data) {
+            return audioContext.decodeAudioData(data);
+        });
+}
+
+let click: AudioBuffer;
+loadSound(clickUrl).then(buf => click = buf);
 
 export default function InGame({ active, socket, playerName, playerId, setAccountBarHeader, onSuccess, onInfo, onWarn, onError }: InGameProps) {
     const [gamestate, setGameState] = useState<GameState | null>(null);
@@ -111,6 +127,11 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
 
                 return new_gamestate;
             });
+
+            const source = audioContext.createBufferSource();
+            source.buffer = click;
+            source.connect(audioContext.destination);
+            source.start();
         }
 
         function onLoadBackground(bgImageBase64: string) {
