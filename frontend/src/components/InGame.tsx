@@ -319,7 +319,8 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
                             turn_order={getTurnOrderLabels(gamestate) ?? []}
                             round={gamestate?.info.current_round ?? 0}
                             active_player={getActivePlayer(gamestate)?.name ?? "-"}
-                            mister_x_show={mister_x_show}>
+                            mister_x_show={mister_x_show}
+                            findPlayer={findNode}>
                         </GameInfos>
 
                         <div className="Ticketbuttons" inert={gameover}>
@@ -335,7 +336,7 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
                     </>}
 
                     {activeTab == 1 &&
-                        <LobbyInfos players={gamestate?.players ?? []}></LobbyInfos>
+                        <LobbyInfos players={gamestate?.players ?? []} findPlayer={findNode}></LobbyInfos>
                     }
 
                     {activeTab == 2 &&

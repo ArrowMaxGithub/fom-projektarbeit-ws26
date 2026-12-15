@@ -38,8 +38,8 @@ export default function EditorFilters({ tickets, selectedTicket, handleSelectTic
                 const Icon = wellKnownTicketsBackground(ticket);
                 const isSelectedTicket = selectedTicket?.ticket_type_id === ticket.ticket_type_id;
                 const color = ticketNameToColor(ticket.name)
-                return <div title={`Nur Verbindungen für ${ticket.name} anzeigen`}>
-                    <Icon key={ticket.ticket_type_id} className={isSelectedTicket ? "Clickable SelectedEditorFilter" : "Clickable EditorFilter"} fill={color} stroke={color} onClick={() => handleSelectTicket(ticket)}></Icon>
+                return <div key={ticket.ticket_type_id} title={`Nur Verbindungen für ${ticket.name} anzeigen`}>
+                    <Icon className={isSelectedTicket ? "Clickable SelectedEditorFilter" : "Clickable EditorFilter"} fill={color} stroke={color} onClick={() => handleSelectTicket(ticket)}></Icon>
                 </div>
             })}
     </div>
