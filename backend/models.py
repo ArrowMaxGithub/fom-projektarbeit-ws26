@@ -205,7 +205,6 @@ class GameState(BaseModel):
 
     # Gets all legal moves per player as a dict indexed by player ID
     def get_legal_moves_per_player(self) -> dict:
-        print(self.players)
         return {
             p.player_id: GameState.filter_player_pos(
                 GameState.reverse_conns(
@@ -268,7 +267,7 @@ class GameState(BaseModel):
     def filter_player_pos(
         conns: list[Connection], players: list[Player]
     ) -> list[Connection]:
-        player_positions = [p.current_node for p in players]
+        player_positions = [p.current_node for p in players if p.role == Role.Detective]
         return [c for c in conns if c.to_node_id not in player_positions]
 
     # Returns a masked copy redacting any non-public game information
