@@ -892,6 +892,8 @@ class StartGameQuery(Query):
                 for pid, name, player_type, role, starting_node, current_node, order in cursor.fetchall()
             ]
 
+            mrx = next(p for p in players if p.role == Role.MisterX)
+
             # 11 Construct initial GameState
             self.gamestate = GameState(
                 info=GameInfo(
@@ -912,6 +914,7 @@ class StartGameQuery(Query):
                 nodes=nodes,
                 connections=connections,
                 vehicles=vehicles,
+                mister_x_revealed_positions={0: mrx.current_node},
             )
 
     # TODO: Only send full gamestate to mister-x. All other players only get the masked gamestate.
