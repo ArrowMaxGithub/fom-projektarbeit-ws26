@@ -220,7 +220,10 @@ class GameState(BaseModel):
         conns: list[Connection], player: Player
     ) -> list[Connection]:
         player_vehicles = {
-            v.vehicle_id for t in player.tickets for v in t.allowed_vehicles
+            v.vehicle_id
+            for t in player.tickets
+            for v in t.allowed_vehicles
+            if t.count > 0
         }
         return [
             c

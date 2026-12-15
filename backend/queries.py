@@ -424,6 +424,7 @@ class MoveQuery(Query):
         self.is_mister_x = False
         self.used_ticket_name = None
         self.is_start_new_round = False
+        self.skipped_players = []
 
         with conn.transaction():
             cursor = conn.cursor()
@@ -547,6 +548,11 @@ class MoveQuery(Query):
                 and self.used_ticket_name != "Doppelzugticket"
             ):
                 self.gamestate.set_next_player_active()
+                next_player = self.gamestate.get_active_player()
+                while len(legal_moves[next_player.player_id]) == 0:
+                    self.skipped_players.append(next_player)
+                    self.gamestate.set_next_player_active()
+                    next_player = self.gamestate.get_active_player()
 
             self.is_start_new_round = (
                 self.gamestate.active_player == 1
@@ -569,6 +575,18 @@ class MoveQuery(Query):
                 )
 
     async def fullfill(self, sio: FastAPISocketIO):
+        # Inform skipped players
+        if len(self.skipped_players) > 0:
+            player_names = ", ".join([p.name for p in self.skipped_players])
+            await sio.emit(
+                event="chat",
+                room=self.room,
+                data={
+                    "sender": "Server",
+                    "content": f"Spieler {player_names} wurden übersprungen: Keine legalen Züge vorhanden",
+                },
+            )
+
         # Only Mister-X gets the full gamestate
         if self.is_mister_x:
             await sio.emit(
