@@ -213,7 +213,7 @@ export function getNodeStates(playerId: number | null, new_gamestate: GameState,
 
         const legal_conns = conns.filter(conn => {
             const legal_tickets = getLegalTicketsForVehicle(player, conn.vehicle_id)?.filter(ticket => selectedTicket !== null ? ticket === selectedTicket : true) ?? [];
-            const hasTicket = legal_tickets.length > 0 || player.player_type == "bobby";
+            const hasTicket = legal_tickets.length > 0 || (player.player_type == "bobby" && conn.vehicle_id != 4);
             if (hasTicket) {
                 return conn;
             } else {

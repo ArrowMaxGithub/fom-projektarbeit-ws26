@@ -477,7 +477,9 @@ class MoveQuery(Query):
                 valid_ticket = self.gamestate.player_can_take_connection(
                     c, active_player, move.ticket
                 )
-                if valid_ticket or active_player.player_type == PlayerType.Bobby:
+                if valid_ticket or (
+                    active_player.player_type == PlayerType.Bobby and c.vehicle_id != 4
+                ):
                     chosen_connection = c
                     break
 

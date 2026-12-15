@@ -205,6 +205,7 @@ class GameState(BaseModel):
 
     # Gets all legal moves per player as a dict indexed by player ID
     def get_legal_moves_per_player(self) -> dict:
+        print(self.players)
         return {
             p.player_id: GameState.filter_player_pos(
                 GameState.reverse_conns(
@@ -219,6 +220,17 @@ class GameState(BaseModel):
     def get_ticket_connections(
         conns: list[Connection], player: Player
     ) -> list[Connection]:
+        if player.player_type == PlayerType.Bobby:
+            return [
+                c
+                for c in conns
+                if (
+                    c.from_node_id == player.current_node
+                    or c.to_node_id == player.current_node
+                )
+                and c.vehicle_id != 4  # Schwarze Route
+            ]
+
         player_vehicles = {
             v.vehicle_id
             for t in player.tickets
