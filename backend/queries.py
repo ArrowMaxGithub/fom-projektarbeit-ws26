@@ -117,7 +117,7 @@ class RoomJoinQuery(Query):
                 """
             ).fetchone()
             self.gamestate = get_gamestate(cursor, room_id)
-            self.background = get_background(cursor, room_id)
+            self.background = get_background(cursor, self.gamestate.info.map_id)
             self.player_id = row[0] if row else None
             if self.player_id is not None:
                 player = self.gamestate.get_player(self.player_id)
@@ -299,6 +299,7 @@ class RoomSettingsQuery(Query):
     def __init__(self, conn: DBConnection, sid, settings: RoomSettings):
         self.settings = settings
         self.gamestate = None
+        self.background = None
 
         with conn.transaction():
             cursor = conn.cursor()
@@ -336,6 +337,10 @@ class RoomSettingsQuery(Query):
 
     async def fullfill(self, sio: FastAPISocketIO):
         await sio.emit("gamestate", self.gamestate, room=str(self.settings.game_id))
+        if self.background:
+            await sio.emit(
+                "load_background", room=str(self.settings.game_id), data=self.background
+            )
 
         return True
 
