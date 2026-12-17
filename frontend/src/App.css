@@ -228,7 +228,7 @@ input {
     padding: 0;
     align-items: stretch;
     justify-content: center;
-    overflow: scroll;
+    overflow-y: auto;
     max-height: 85vh;
 
     .LobbyGame {
@@ -690,7 +690,7 @@ input {
   left: 0;
   bottom: 0;
   gap: 0.5em;
-  overflow: scroll;
+  overflow-y: auto;
   max-width: 300px;
   max-height: 600px;
   z-index: 1;
