@@ -54,25 +54,25 @@ pool = ConnectionPool(
 
 
 # TODO: Remove in prod
-def truncate_db_reseed():
-    print("Resetting database to initial seed state")
-    superpassword = os.getenv("POSTGRES_PASSWORD")
-    conninfo = f"host=database port=5432 dbname={dbname} user=postgres password={superpassword}"
+# def truncate_db_reseed():
+#     print("Resetting database to initial seed state")
+#     superpassword = os.getenv("POSTGRES_PASSWORD")
+#     conninfo = f"host=database port=5432 dbname={dbname} user=postgres password={superpassword}"
 
-    with open("seed.sql", "r") as seed_file:
-        seed = seed_file.read()
-        with psycopg.connect(conninfo) as conn:
-            cursor = conn.cursor()
-            cursor.execute(
-                t"""
-                    TRUNCATE verkehrsmittel, ticketart, benutzer, karte, partie, knoten, verbindung, teilnehmer, ticketbestand, ticketverbrauch, spielzug
-                    RESTART IDENTITY
-                    CASCADE;
-                """
-            )
-            cursor.execute(seed)
+#     with open("seed.sql", "r") as seed_file:
+#         seed = seed_file.read()
+#         with psycopg.connect(conninfo) as conn:
+#             cursor = conn.cursor()
+#             cursor.execute(
+#                 t"""
+#                     TRUNCATE verkehrsmittel, ticketart, benutzer, karte, partie, knoten, verbindung, teilnehmer, ticketbestand, ticketverbrauch, spielzug
+#                     RESTART IDENTITY
+#                     CASCADE;
+#                 """
+#             )
+#             cursor.execute(seed)
 
-    print("Initialized seed state")
+#     print("Initialized seed state")
 
 
 async def shutdown_server():
@@ -215,9 +215,9 @@ async def feedback(sid, feedback: Feedback):
 
 
 # TODO: Remove in prod
-@sio.on("reset_database")
-async def reset_database(sid):
-    truncate_db_reseed()
+# @sio.on("reset_database")
+# async def reset_database(sid):
+#     truncate_db_reseed()
 
 
 # Server-to-client event
