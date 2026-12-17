@@ -761,8 +761,8 @@ class StartGameQuery(Query):
                 raise ValueError("Fehlende benötigte Tickettypen in Datenbank.")
 
             detective_tickets = {
-                "Taxiticket": 11,
-                "Busticket": 8,
+                "Taxiticket": 14,
+                "Busticket": 10,
                 "Undergroundticket": 4,
                 "Blackticket": 0,
                 "Doppelzugticket": 0,
