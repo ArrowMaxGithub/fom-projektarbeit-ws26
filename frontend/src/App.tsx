@@ -175,9 +175,9 @@ function App() {
     setAccountBarHeader("Map Editor");
   }
 
-  function handleResetDatabase() {
-    socket.emit("reset_database")
-  }
+  // function handleResetDatabase() {
+  //   socket.emit("reset_database")
+  // }
 
   const isLoggedIn = isConnected && userId !== null;
 
@@ -196,7 +196,7 @@ function App() {
         <div className="Account">
           <span>Logged in as: <span style={{ color: getPlayerColor(playerName!) }}>{playerName!}</span></span>
           <button onClick={handleLogout}>Logout</button>
-          <button onClick={handleResetDatabase}>Reset database</button>
+          {/* <button onClick={handleResetDatabase}>Reset database</button> */}
         </div>
       </div>
     )}
