@@ -29,14 +29,10 @@ type InGameProps = {
 
 const audioContext = new AudioContext();
 
-function loadSound(url: string) {
-    return fetch(url)
-        .then(function (response) {
-            return response.arrayBuffer();
-        })
-        .then(function (data) {
-            return audioContext.decodeAudioData(data);
-        });
+async function loadSound(url: string) {
+    const response = await fetch(url);
+    const data = await response.arrayBuffer();
+    return await audioContext.decodeAudioData(data);
 }
 
 let click: AudioBuffer;
@@ -87,6 +83,17 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
             }
 
             setGameState((old_gamestate) => {
+                if (old_gamestate?.info.status === 'laufend' && old_gamestate?.info.current_round && old_gamestate?.info.current_round > 0) {
+                    const gain = audioContext.createGain();
+                    gain.gain.value = 0.2;
+                    gain.connect(audioContext.destination);
+
+                    const source = audioContext.createBufferSource();
+                    source.buffer = click;
+                    source.connect(gain);
+                    source.start();
+                }
+
                 if (old_gamestate === null) {
                     setResetView((prev) => !prev);
                     return new_gamestate
@@ -127,11 +134,6 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
 
                 return new_gamestate;
             });
-
-            const source = audioContext.createBufferSource();
-            source.buffer = click;
-            source.connect(audioContext.destination);
-            source.start();
         }
 
         function onLoadBackground(bgImageBase64: string) {
