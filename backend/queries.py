@@ -236,12 +236,10 @@ class RoomCreateQuery(Query):
 
         with conn.transaction():
             cursor = conn.cursor()
-
             row = cursor.execute(
                 t"""
-                    INSERT INTO partie(id, id_benutzer, id_karte)
-                    OVERRIDING SYSTEM VALUE
-                    SELECT (SELECT COALESCE(MAX(id), 0) + 1 FROM partie), {user_id}, k.id
+                    INSERT INTO partie(id_benutzer, id_karte)
+                    SELECT {user_id}, k.id
                     FROM karte AS k
                     WHERE EXISTS (
                         SELECT 1
