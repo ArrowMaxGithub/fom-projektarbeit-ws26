@@ -219,6 +219,7 @@ class RoomLeaveQuery(Query):
             await sio.emit(
                 event="gamestate",
                 room=room,
+                skip_sid=self.sid,
                 data=self.gamestate.masked(self.is_start_new_round),
             )
         if self.room_deleted:

@@ -83,7 +83,7 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
             }
 
             setGameState((old_gamestate) => {
-                if (old_gamestate?.info.status === 'laufend' && old_gamestate?.info.current_round && old_gamestate?.info.current_round > 0) {
+                if (new_gamestate.active_player !== old_gamestate?.active_player || new_gamestate.info.current_round !== old_gamestate.info.current_round || new_gamestate.info.status !== old_gamestate.info.status) {
                     const gain = audioContext.createGain();
                     gain.gain.value = 0.2;
                     gain.connect(audioContext.destination);
