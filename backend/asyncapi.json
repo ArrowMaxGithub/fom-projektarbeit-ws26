@@ -952,15 +952,25 @@
           "event": "load_background"
         },
         "payload": {
-          "type": "array",
-          "prefixItems": [
+          "anyOf": [
             {
-              "format": "binary",
-              "type": "string"
+              "type": "array",
+              "prefixItems": [
+                {
+                  "format": "binary",
+                  "type": "string"
+                }
+              ],
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "type": "array",
+              "prefixItems": [],
+              "minItems": 0,
+              "maxItems": 0
             }
-          ],
-          "minItems": 1,
-          "maxItems": 1
+          ]
         }
       },
       "op_lobby_send_root_2d2ded8990480b7a_message": {

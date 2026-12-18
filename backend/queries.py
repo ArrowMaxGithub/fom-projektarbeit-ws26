@@ -337,10 +337,9 @@ class RoomSettingsQuery(Query):
 
     async def fullfill(self, sio: FastAPISocketIO):
         await sio.emit("gamestate", self.gamestate, room=str(self.settings.game_id))
-        if self.background:
-            await sio.emit(
-                "load_background", room=str(self.settings.game_id), data=self.background
-            )
+        await sio.emit(
+            "load_background", room=str(self.settings.game_id), data=self.background
+        )
 
         return True
 

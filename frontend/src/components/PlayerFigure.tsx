@@ -4,13 +4,14 @@ import SmallFigurine from "../assets/small_figurine.svg?react"
 
 export interface PlayerFigureProps {
     color: string,
+    textColor: string,
     x: number,
     y: number,
     scale: number,
     isPlayer: boolean
     playerName: string,
 }
-export function PlayerFigure({ color, x, y, scale, isPlayer, playerName }: PlayerFigureProps) {
+export function PlayerFigure({ color, textColor, x, y, scale, isPlayer, playerName }: PlayerFigureProps) {
     const [isHover, setIsHover] = useState(false);
     const height = Math.min(200, 60 * scale);
     const width = Math.min(100, 40 * scale);
@@ -36,7 +37,7 @@ export function PlayerFigure({ color, x, y, scale, isPlayer, playerName }: Playe
                 transform={`translate(${x} ${y})`}
             ></SmallFigurine>
         }
-        <text stroke="black" fill="black" x={x} y={y}>{isHover ? playerName : ""}</text>
+        <text fill={textColor} x={x} y={y}>{isHover ? playerName : ""}</text>
         <rect
             width={width}
             height={height}

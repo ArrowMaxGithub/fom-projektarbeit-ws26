@@ -136,8 +136,8 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
             });
         }
 
-        function onLoadBackground(bgImageBase64: string) {
-            setBgImageBase64(bgImageBase64);
+        function onLoadBackground(bgImageBase64: string | null) {
+            setBgImageBase64(bgImageBase64 ?? null);
         }
 
         socket.on('gamestate', onGameState);

@@ -204,7 +204,7 @@ async def reset_database(sid):
 sio.register_emit("lobby", list[GameInfo], namespace="/")
 sio.register_emit("gamestate", GameState, namespace="/")
 sio.register_emit("import_map", ExportedMap, namespace="/")
-sio.register_emit("load_background", bytes, namespace="/")
+sio.register_emit("load_background", bytes | None, namespace="/")
 sio.register_emit("error", str, namespace="/")
 
 # Auto-generate asyncapi.json on server start from pydantic-models.

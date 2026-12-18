@@ -191,7 +191,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             }
             {
                 // Show player name and role below player's current node
-                mappedPlayers.map(({ id, color, x, y, scale, isPlayer, playerName }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y} scale={scale} isPlayer={isPlayer} playerName={playerName}></PlayerFigure>)
+                mappedPlayers.map(({ id, color, x, y, scale, isPlayer, playerName }, _index) => <PlayerFigure key={`Player${id}`} color={color} textColor={bgImageBase64 ? "#16171d" : "#9ca3af"} x={x} y={y} scale={scale} isPlayer={isPlayer} playerName={playerName}></PlayerFigure>)
             }
             {
                 // Show legend of vehicles
