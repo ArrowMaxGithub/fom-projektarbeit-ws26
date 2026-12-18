@@ -35,7 +35,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
     const [isMouseDown, setIsMouseDown] = useState<boolean>(false);
     const [isDragging, setIsDragging] = useState<boolean>(false);
-    const [center, setCenter] = useState<number[]>([500, 500]);
+    const [center, setCenter] = useState<number[]>([600, 500]);
     const [zoom, setZoom] = useState<number>(1.0);
     const [nodeStates, setNodeStates] = useState<NodeState[]>([]);
     const [mappedConnections, setMappedConnections] = useState<ConnectionData[]>([]);
@@ -191,7 +191,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             }
             {
                 // Show player name and role below player's current node
-                mappedPlayers.map(({ id, color, x, y, scale, isPlayer }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y} scale={scale} isPlayer={isPlayer}></PlayerFigure>)
+                mappedPlayers.map(({ id, color, x, y, scale, isPlayer, playerName }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y} scale={scale} isPlayer={isPlayer} playerName={playerName}></PlayerFigure>)
             }
             {
                 // Show legend of vehicles

@@ -24,7 +24,7 @@ type GameboardProps = {
 export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, selectedTicket, nodeSize, bgImageBase64, resetView, nodeToSearch, makeMove }: GameboardProps) {
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [isDragging, setIsDragging] = useState<boolean>(false);
-    const [center, setCenter] = useState<number[]>([1000, 1000]);
+    const [center, setCenter] = useState<number[]>([600, 500]);
     const [zoom, setZoom] = useState<number>(1.0);
     const [nodeStates, setNodeStates] = useState<NodeState[]>([]);
     const [mappedConnections, setMappedConnections] = useState<ConnectionData[]>([]);
@@ -38,10 +38,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
 
     useEffect(() => {
         if (!gamestate) return;
-        const width = gamestate.info.map_dimensions[0];
-        const height = gamestate.info.map_dimensions[0];
-        setCenter([width / 2, height / 2]);
-        setView(width);
+        setCenter([600, 500]);
         setZoom(1.0);
     }, [resetView])
 
@@ -117,7 +114,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
             }
             {
                 // Show player name and role below player's current node
-                mappedPlayers.map(({ id, color, x, y, scale, isPlayer }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y} scale={scale} isPlayer={isPlayer}></   PlayerFigure>)
+                mappedPlayers.map(({ id, color, x, y, scale, isPlayer, playerName }, _index) => <PlayerFigure key={`Player${id}`} color={color} x={x} y={y} scale={scale} isPlayer={isPlayer} playerName={playerName}></   PlayerFigure>)
             }
             {
                 // Show last known Mr.X position as dotted ring around node
