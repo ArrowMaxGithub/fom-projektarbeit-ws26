@@ -196,8 +196,45 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             {
                 // Show legend of vehicles
                 mappedVehicles.map(({ id, name, color, rect_x, rect_y, text_x, text_y }, _index) =>
-                    <VehicleLegend key={id} name={name} color={color} rect_x={rect_x} rect_y={rect_y} text_x={text_x} text_y={text_y}></VehicleLegend>
+                    <VehicleLegend key={id} name={name} color={color} rect_x={rect_x} rect_y={rect_y} text_x={text_x} text_y={text_y} textColor={bgImageBase64 ? "#16171d" : "#9ca3af"}></VehicleLegend>
                 )
+            }
+            {
+                // Show legend of last known Mister X position
+                <g>
+                    <circle
+                        className="DefaultCursor"
+                        fill="none"
+                        stroke="white"
+                        strokeWidth={2.5}
+                        strokeLinecap="square"
+                        strokeDasharray="1,2"
+                        strokeDashoffset={-1}
+                        pathLength={2.5 * 12}
+                        cx={50}
+                        cy={50 + mapVehicles(gamestate).length * 30}
+                        r={12}
+                    />
+                    <circle
+                        className="DefaultCursor"
+                        fill="none"
+                        stroke="crimson"
+                        strokeWidth={2.5}
+                        strokeLinecap="square"
+                        strokeDasharray="1,2"
+                        pathLength={2.5 * 12}
+                        cx={50}
+                        cy={50 + mapVehicles(gamestate).length * 30}
+                        r={12}
+                    />
+                    <text
+                        className="DefaultCursor VehicleLegend"
+                        fill={bgImageBase64 ? "#16171d" : "#9ca3af"}
+                        strokeWidth={0}
+                        x={70}
+                        y={57 + mapVehicles(gamestate).length * 30}
+                    >- Letzte bekannte Mr. X Position</text>
+                </g>
             }
         </svg>
     )

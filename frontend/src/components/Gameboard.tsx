@@ -123,7 +123,7 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
             {
                 // Show legend of vehicles
                 mappedVehicles.map(({ id, name, color, rect_x, rect_y, text_x, text_y }, _index) =>
-                    <VehicleLegend key={id} name={name} color={color} rect_x={rect_x} rect_y={rect_y} text_x={text_x} text_y={text_y}></VehicleLegend>
+                    <VehicleLegend key={id} name={name} color={color} rect_x={rect_x} rect_y={rect_y} text_x={text_x} text_y={text_y} textColor={bgImageBase64 ? "#16171d" : "#9ca3af"}></VehicleLegend>
                 )
             }
             {
@@ -156,9 +156,8 @@ export default function Gameboard({ playerId, gamestate, lastMisterXShowPos, sel
                     />
                     <text
                         className="DefaultCursor VehicleLegend"
-                        fill="#9ca3af"
-                        stroke="#9ca3af"
-                        strokeWidth={1}
+                        fill={bgImageBase64 ? "#16171d" : "#9ca3af"}
+                        strokeWidth={0}
                         x={70}
                         y={57 + mapVehicles(gamestate).length * 30}
                     >- Letzte bekannte Mr. X Position</text>

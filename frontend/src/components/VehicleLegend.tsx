@@ -5,9 +5,10 @@ export interface VehicleLegendProps {
     rect_y: number,
     text_x: number,
     text_y: number,
+    textColor: string,
 }
 
-export function VehicleLegend({ name, color, rect_x, rect_y, text_x, text_y }: VehicleLegendProps) {
+export function VehicleLegend({ name, color, rect_x, rect_y, text_x, text_y, textColor }: VehicleLegendProps) {
     return <g>
         <rect
             className="DefaultCursor"
@@ -20,9 +21,8 @@ export function VehicleLegend({ name, color, rect_x, rect_y, text_x, text_y }: V
         </rect>
         <text
             className="DefaultCursor VehicleLegend"
-            fill="#9ca3af"
-            stroke="#9ca3af"
-            strokeWidth={1}
+            fill={textColor}
+            strokeWidth={0}
             x={text_x}
             y={text_y}
         >{`- ${name}`}</text>
