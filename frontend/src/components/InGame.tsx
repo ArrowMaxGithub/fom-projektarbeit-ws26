@@ -287,6 +287,8 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
         return null
     }
 
+    const player = getPlayer(gamestate, playerId);
+
     return <div className="InGame">
         <div className="MainPanel">
             <Gameboard playerId={playerId} gamestate={gamestate} lastMisterXShowPos={lastMisterXShowPos} selectedTicket={gameover ? null : selectedTicket} makeMove={makeMove} nodeSize={nodeSize} bgImageBase64={bgImageBase64} resetView={resetView} nodeToSearch={nodeToSearch}></Gameboard>
@@ -348,10 +350,10 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
 
                         <div className="Ticketbuttons" inert={gameover}>
                             {
-                                getPlayer(gamestate, playerId)?.tickets.map((ticket, _index) =>
+                                player?.tickets.filter(t => player.role == "detektiv" ? t.ticket_type_id <= 3 : t).map((ticket, _index) =>
                                     <TicketButton key={ticket.ticket_type_id}
                                         ticket={ticket} selectedTicket={gameover ? null : selectedTicket}
-                                        bobbby_round={getActivePlayer(gamestate)?.player_type === "bobby"}
+                                        bobbby_round={getActivePlayer(gamestate)?.player_type === "bobby" && player?.role == 'detektiv'}
                                         onClick={handleSelectTicket}>
                                     </TicketButton>)
                             }

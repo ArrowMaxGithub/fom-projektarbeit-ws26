@@ -37,11 +37,11 @@ export default function TicketButton({ ticket, selectedTicket, bobbby_round, onC
 
     return <button
         className={isSelectedTicket ? "Ticketbutton SelectedTicket" : "Ticketbutton"}
-        disabled={ticket.count === 0 || bobbby_round}
+        disabled={ticket.count === 0}
         onClick={() => onClick(ticket)}
     >
         <img src={background} />
         <span>{ticket.name}</span>
-        <span>{ticket.count}</span>
+        <span>{bobbby_round ? "∞" : ticket.count}</span>
     </button>
 }
