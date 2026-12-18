@@ -2,8 +2,8 @@ from better_profanity import profanity
 from helpers import *
 from models import *
 from psycopg import Connection as DBConnection
-from pydantic_socketio import FastAPISocketIO
 from psycopg.types.json import Jsonb
+from pydantic_socketio import FastAPISocketIO
 
 profanity.load_censor_words()
 
@@ -927,6 +927,8 @@ class StartGameQuery(Query):
 class ChooseRoleQuery(Query):
     def __init__(self, conn: DBConnection, sid, choice: ChooseRole):
         self.choice = choice
+        self.gamestate = None
+        self.room_id = choice.game_id
 
         with conn.transaction():
             cursor = conn.cursor()
@@ -1016,7 +1018,18 @@ class ChooseRoleQuery(Query):
                     """
                 )
 
+            self.gamestate = get_gamestate(cursor, choice.game_id)
+            assert self.gamestate is not None, (
+                f"Kein Gamestate für Raum {choice.game_id} vorhanden"
+            )
+
     async def fullfill(self, sio: FastAPISocketIO):
+        await sio.emit(
+            event="gamestate",
+            room=str(self.room_id),
+            data=self.gamestate,
+        )
+
         return True
 
 
