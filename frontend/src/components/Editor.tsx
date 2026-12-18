@@ -516,6 +516,7 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
         setNodeSearchOpen(false);
         setNodeToSearch(null);
         setImportMap(null);
+        setmapName("");
     }
 
     function handleExportMap() {

@@ -96,7 +96,7 @@ export default function Mapnode({ id, number, vehicles, is_legal, is_selected, x
             stroke={is_selected ? "#006500" : "none"}
             strokeWidth={4}
             fill={"transparent"}
-            onClick={is_legal ? () => onClick(id) : () => undefined}
+            onPointerUp={is_legal ? () => onClick(id) : () => undefined}
         >
         </circle>
     </g>

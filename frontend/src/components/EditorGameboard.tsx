@@ -33,6 +33,7 @@ type EditorGameboardProps = {
 export default function EditorGameboard({ gamestate, selectedTicket, selectedNodes, connContextmenu, nodeToMove, errorConn, resetView, bgImageBase64, nodeSize, connToAdd, connToRemove, nodeToSearch, onClickNode, onClickMap, onMoveMap, onAcceptConnection, onDeleteConnection }: EditorGameboardProps) {
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [isPlaying, setIsPlaying] = useState<boolean>(false);
+    const [isMouseDown, setIsMouseDown] = useState<boolean>(false);
     const [isDragging, setIsDragging] = useState<boolean>(false);
     const [center, setCenter] = useState<number[]>([500, 500]);
     const [zoom, setZoom] = useState<number>(1.0);
@@ -115,9 +116,21 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
         }
     }, [])
 
-    function handleClick(e: MouseEvent) {
+    function handleMapClick(e: MouseEvent) {
+        if (isDragging) {
+            return;
+        }
+
         const point = translateToSvgCoord(svgRef.current!, e.clientX, e.clientY);
         onClickMap(point.x, point.y);
+    }
+
+    function handleNodeClick(nodeId: number) {
+        if (isDragging) {
+            return;
+        }
+
+        onClickNode(nodeId)
     }
 
     function handleMouseMouse(e: MouseEvent) {
@@ -127,8 +140,12 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             return;
         }
 
-        if (isDragging) {
+        if (isMouseDown) {
             setCenter((prev) => [prev[0] - e.movementX * zoom, prev[1] - e.movementY * zoom])
+            const movement = e.movementX * e.movementX + e.movementY * e.movementY;
+            if (movement > 2) {
+                setIsDragging(true);
+            }
         }
     }
 
@@ -139,11 +156,14 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
             fill={"white"}
             stroke={"black"}
             viewBox={viewbox}
-            onClick={handleClick}
-            onMouseDown={(_e) => setIsDragging(true)}
-            onMouseUp={(_e) => setIsDragging(false)}
+            onMouseDown={(_e) => setIsMouseDown(true)}
+            onMouseUp={(e) => {
+                handleMapClick(e);
+                setIsMouseDown(false);
+                setIsDragging(false);
+            }}
             onMouseMove={handleMouseMouse}
-            onMouseLeave={(_e) => setIsDragging(false)}>
+            onMouseLeave={(_e) => setIsMouseDown(false)}>
             <rect width={gamestate.info.map_dimensions[0]} height={gamestate.info.map_dimensions[1]} fill='#141519'></rect>
             <image visibility={bgImageBase64 === null ? "hidden" : ""} x={0} y={0} width={gamestate.info.map_dimensions[0]} height={gamestate.info.map_dimensions[1]} preserveAspectRatio={"xMidYMid slice"} href={`${bgImageBase64}`}></image>
             {
@@ -157,7 +177,7 @@ export default function EditorGameboard({ gamestate, selectedTicket, selectedNod
                 // Draw nodes as white numbered circles, clickable if legal dst nodes 
 
                 mappedNodes.map(({ id, number, vehicles, is_legal, is_selected, x, y }, _index) =>
-                    <Mapnode key={id} id={id} number={number} vehicles={vehicles} is_legal={isPlaying ? is_legal : true} is_selected={is_selected} x={x} y={y} size={nodeSize} onClick={onClickNode} scale={zoom}></Mapnode>
+                    <Mapnode key={id} id={id} number={number} vehicles={vehicles} is_legal={isPlaying ? is_legal : true} is_selected={is_selected} x={x} y={y} size={nodeSize} onClick={handleNodeClick} scale={zoom}></Mapnode>
                 )
             }
             {
