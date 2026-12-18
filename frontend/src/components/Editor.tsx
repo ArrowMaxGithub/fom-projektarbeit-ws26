@@ -364,6 +364,7 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
 
     function handleAcceptConnection() {
         if (!activeConn) return;
+        if (activeConn.from_node_id === activeConn.to_node_id) return;
 
         setConnToAdd(null);
         setConnToRemove(null);
