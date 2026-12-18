@@ -183,9 +183,9 @@ async def export_map(sid, exported_map: ExportedMap):
 
 
 @sio.on("import_map")
-async def import_map(sid, map_name: str):
+async def import_map(sid, map_id: int):
     with pool.connection() as conn:
-        return await guarded_query(sid, lambda: ImportMapQuery(conn, sid, map_name))
+        return await guarded_query(sid, lambda: ImportMapQuery(conn, sid, map_id))
 
 
 @sio.on("feedback")

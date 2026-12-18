@@ -341,6 +341,12 @@ input {
     display: flex;
     gap: 5px;
   }
+
+  .ImportMap {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
 }
 
 .NodeSearch {

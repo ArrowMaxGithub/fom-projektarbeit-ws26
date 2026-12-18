@@ -1182,24 +1182,23 @@ class ExportMapQuery:
 
 
 class ImportMapQuery:
-    def __init__(self, conn: DBConnection, sid, map_name: str):
+    def __init__(self, conn: DBConnection, sid, map_id: int):
         self.sid = sid
-        self.map_id = None
+        self.map_id = map_id
         self.map = None
 
         with conn.transaction():
             cursor = conn.cursor()
             row = cursor.execute(
                 t"""
-                SELECT id, breite, hoehe
+                SELECT name, breite, hoehe
                 FROM karte
-                WHERE name = {map_name}
+                WHERE id = {map_id}
                 ORDER BY version DESC;
                 """
             ).fetchone()
-            self.map_id = row[0] if row else None
+            map_name = row[0] if row else None
             dimensions = (row[1], row[2]) if row else None
-            assert self.map_id is not None, f"Keine ID für Karte {map_name} gefunden"
 
             nodes = get_map_nodes(cursor, self.map_id)
             connections = get_map_connections(cursor, self.map_id)

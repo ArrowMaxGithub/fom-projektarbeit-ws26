@@ -7,6 +7,12 @@ import EditorFilters from "./EditorFilters";
 import Chat from "./Chat";
 import { NodeSearch } from "./NodeSearch";
 
+type MapOption = {
+    map_id: number,
+    name: string,
+    version: number,
+}
+
 type EditorProps = {
     active: boolean,
     socket: any,
@@ -18,6 +24,8 @@ type EditorProps = {
 }
 
 export default function Editor({ active, socket, playerName, onSuccess, onInfo, onWarn, onError }: EditorProps) {
+    const [importMap, setImportMap] = useState<MapOption | null>(null);
+    const [maps, setMaps] = useState<MapOption[]>([]);
     const [gamestateHistory, setGameStateHistory] = useState<GameState[]>([]);
     const [historyIndex, setHistoryIndex] = useState<number>(-1);
     const [gamestate, setGameState] = useState<GameState>(defaultEditorGameState());
@@ -76,6 +84,16 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
             document.removeEventListener("keydown", handleKeyPress);
         }
     }, [active, gamestate])
+
+    useEffect(() => {
+        socket.emit("list_maps", (available_maps: MapOption[] | undefined) => {
+            if (available_maps !== undefined) {
+                setMaps(available_maps);
+            } else {
+                console.error("Failed to load maps");
+            }
+        });
+    }, [socket]);
 
     useEffect(() => {
         function onImport(map: ExportedMap) {
@@ -497,6 +515,7 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
         setConnToRemove(null);
         setNodeSearchOpen(false);
         setNodeToSearch(null);
+        setImportMap(null);
     }
 
     function handleExportMap() {
@@ -516,7 +535,11 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
     }
 
     function handleImportMap() {
-        socket.emit("import_map", mapName);
+        if (!importMap) {
+            onWarn("Keine Karte für Import ausgewält")
+            return
+        }
+        socket.emit("import_map", importMap?.map_id);
     }
 
     function handleWidthChange(width: number) {
@@ -613,7 +636,38 @@ export default function Editor({ active, socket, playerName, onSuccess, onInfo, 
                         <label htmlFor="MapBackground"><abbr title="Am besten geeignet sind Bilder in Graustufen">Hintergrundbild</abbr>: </label>
                         <input id="MapBackground" type="file" onChange={(e) => handleBackgroundChange(e.target.files)} />
                     </form>
-                    <button title="Karte anhand des eingegebenen Kartennamens importieren" onClick={() => confirm(`Soll die Karte ${mapName} importiert werden?`) ? handleImportMap() : null}>Karte importieren</button>
+                    <div className="ImportMap" title="Zu importierende Karte aus Dropdown auswählen">
+                        <button title="Ausgewählte Karte importieren" onClick={() => {
+                            if (!importMap) {
+                                onWarn("Keine Karte für Import ausgewählt");
+                                return;
+                            }
+                            if (confirm(`Soll die Karte ${importMap.name} Version ${importMap.version} importiert werden?`)) {
+                                handleImportMap()
+                            }
+                        }}>Karte importieren</button>
+                        <form>
+                            <label htmlFor="ImportMapSelect"><abbr title="Zu importierende Karte aus Dropdown auswählen">Karte</abbr>: </label>
+                            <select
+                                id="ImportMapSelect"
+                                value={`${importMap?.map_id}-${importMap?.version}-${importMap?.name}`}
+                                onChange={(ev) => {
+                                    const [map_id, version, name] = ev.target.value.split("-", 3);
+                                    const option: MapOption = {
+                                        map_id: parseInt(map_id),
+                                        name,
+                                        version: parseInt(version)
+                                    };
+                                    setImportMap(option);
+                                }}
+                            >
+                                <option value="">-</option>
+                                {maps.map(map =>
+                                    <option key={map.map_id} value={`${map.map_id}-${map.version}-${map.name}`}>{map.name} (Version {map.version})</option>
+                                )}
+                            </select>
+                        </form>
+                    </div>
                     <button title="Karte verwerfen und Map Editor zurücksetzen" onClick={() => confirm(`Soll die Karte ${mapName} zurückgesetzt werden?`) ? handleResetEditor() : null}>Karte zurücksetzen</button>
                     <button title="Karte fertigstellen und als neue Version hochladen" onClick={() => confirm(`Soll die Karte ${mapName} final exportiert werden?`) ? handleExportMap() : null}>Karte exportieren</button>
                     <div className="EditorSaveButtons">

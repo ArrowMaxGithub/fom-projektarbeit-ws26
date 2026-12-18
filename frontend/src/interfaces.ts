@@ -132,7 +132,7 @@ export namespace Root {
     "choose_role": (...args: [...[choice: ChooseRole], ack?: (...args: unknown[]) => void]) => void;
     "export_map": (...args: [...[exported_map: ExportedMap], ack?: (...args: unknown[]) => void]) => void;
     "feedback": (...args: [...[feedback: Feedback], ack?: (...args: unknown[]) => void]) => void;
-    "import_map": (...args: [...[map_name: string], ack?: (...args: unknown[]) => void]) => void;
+    "import_map": (...args: [...[map_id: number], ack?: (...args: unknown[]) => void]) => void;
     "list_maps": (...args: [...[], ack?: (...args: unknown[]) => void]) => void;
     "login": (...args: [...[player_name: string], ack?: (...args: unknown[]) => void]) => void;
     "logout": (...args: [...[player_id: number], ack?: (...args: unknown[]) => void]) => void;

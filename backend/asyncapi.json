@@ -848,7 +848,7 @@
           "event": "import_map",
           "arguments": [
             {
-              "name": "map_name"
+              "name": "map_id"
             }
           ]
         },
@@ -856,7 +856,7 @@
           "type": "array",
           "prefixItems": [
             {
-              "type": "string"
+              "type": "integer"
             }
           ],
           "minItems": 1,
