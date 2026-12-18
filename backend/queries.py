@@ -929,6 +929,15 @@ class ChooseRoleQuery(Query):
         self.choice = choice
         self.gamestate = None
         self.room_id = choice.game_id
+        self.player_name = None
+        self.role = None
+        match choice.role:
+            case Role.Detective:
+                self.role = "Detektiv"
+            case Role.MisterX:
+                self.role = "Mister X"
+            case _:
+                self.role = "Zuschauer"
 
         with conn.transaction():
             cursor = conn.cursor()
@@ -1024,10 +1033,20 @@ class ChooseRoleQuery(Query):
             )
 
     async def fullfill(self, sio: FastAPISocketIO):
+        room = str(self.room_id)
         await sio.emit(
             event="gamestate",
-            room=str(self.room_id),
+            room=room,
             data=self.gamestate,
+        )
+        message = f"Spieler {self.player_name} hat Rolle {self.role} ausgewählt"
+        await sio.emit(
+            "chat",
+            data={
+                "sender": "Server",
+                "content": message,
+            },
+            room=room,
         )
 
         return True
