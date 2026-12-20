@@ -10,6 +10,8 @@ import { getPlayerColor } from './components/PlayerColors.tsx';
 import Editor from './components/Editor.tsx';
 import PopupList, { errorPopup, infoPopup, successPopup, warningPopup } from './components/PopupList.tsx';
 import type { PopupMessageDate } from './components/PopupMessage.tsx';
+import GameRules from './components/GameRules.tsx';
+import PrivacyPolicy from './components/PrivacyPolicy.tsx';
 
 export const socket = io(undefined, { autoConnect: false }); // Infer URL from window.location
 
@@ -194,9 +196,11 @@ function App() {
           <span>{accountBarHeader}</span>
         </div>
         <div className="Account">
-          <span>Logged in as: <span style={{ color: getPlayerColor(playerName!) }}>{playerName!}</span></span>
+          <span>Eingeloggt als: <span style={{ color: getPlayerColor(playerName!) }}>{playerName!}</span></span>
           <button onClick={handleLogout}>Logout</button>
           <button onClick={handleResetDatabase}>Reset database</button>
+          <GameRules />
+          <PrivacyPolicy />
         </div>
       </div>
     )}
