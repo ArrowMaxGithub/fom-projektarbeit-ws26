@@ -3,6 +3,15 @@ import type { SubmitEvent } from "react";
 import type { Socket } from "socket.io-client";
 import type { Feedback as FeedbackData } from "../interfaces.ts";
 
+const likert = [
+    "Nicht beurteilbar",
+    "Stimme gar nicht zu",
+    "Stimme eher nicht zu",
+    "Teils/teils",
+    "Stimme eher zu",
+    "Stimme vollständig zu",
+]
+
 const questions = [
     "Ich konnte jederzeit erkennen, in was für einer Spielphase ich mich befand.",
     "Es war für mich jederzeit ersichtlich, welcher Spieler am Zug war.",
@@ -137,9 +146,10 @@ export default function Feedback({ socket, playerId, gameId, onSubmitted, onErro
                     <fieldset key={index}>
                         <legend>{index + 1}. {question}</legend>
 
-                        {[0, 1, 2, 3, 4, 5].map(value =>
-                            <label key={value}>
+                        {[0, 1, 2, 3, 4, 5].map((value, index) =>
+                            <label title={likert[index]} key={value}>
                                 <input
+                                    title={likert[index]}
                                     type="radio"
                                     name={`frage_${index + 1}`}
                                     value={value}
