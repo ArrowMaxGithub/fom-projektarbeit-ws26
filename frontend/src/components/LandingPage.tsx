@@ -50,7 +50,7 @@ export default function LandingPage({ active, playerName, randomName, handleName
 
                     <div className="LandingPreview">
                         <video
-                            src="/features/placeholder-video-2.mp4"
+                            src="/features/hero-v1.mp4"
                             autoPlay
                             loop
                             muted
@@ -88,7 +88,7 @@ export default function LandingPage({ active, playerName, randomName, handleName
             <div className="LandingFeature">
                 <div className="LandingPreview">
                     <video
-                        src="/features/placeholder-video-2.mp4"
+                        src="/features/feature-1-v1.mp4"
                         autoPlay
                         loop
                         muted
@@ -104,7 +104,14 @@ export default function LandingPage({ active, playerName, randomName, handleName
 
             <div className="LandingFeature">
                 <div className="LandingPreview">
-                    Bild / GIF
+                    <video
+                        src="/features/feature-2-v1.mp4"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                    />
                 </div>
                 <div>
                     <h2>Aufdeckung von Mister X</h2>
@@ -114,7 +121,14 @@ export default function LandingPage({ active, playerName, randomName, handleName
 
             <div className="LandingFeature">
                 <div className="LandingPreview">
-                    Bild / GIF
+                    <video
+                        src="/features/feature-3-v2.mp4"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                    />
                 </div>
                 <div>
                     <h2>Karteneditor</h2>
@@ -124,7 +138,14 @@ export default function LandingPage({ active, playerName, randomName, handleName
 
             <div className="LandingFeature">
                 <div className="LandingPreview">
-                    Bild / GIF
+                    <video
+                        src="/features/feature-4-v1.mp4"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                    />
                 </div>
                 <div>
                     <h2>Raumerstellung und Chat</h2>
