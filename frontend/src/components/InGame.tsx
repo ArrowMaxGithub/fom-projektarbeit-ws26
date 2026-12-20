@@ -155,6 +155,9 @@ export default function InGame({ active, socket, playerName, playerId, setAccoun
         }
 
         setAccountBarHeader(`${gamestate?.info.status === "lobby" ? "Raumeditor: " : ""}Raum ${gamestate?.info.room_id} - ${gamestate?.info.map_name}`);
+        if (isGameOver(gamestate)) {
+            setActiveTab(0);
+        }
     }, [playerId, gamestate])
 
     useEffect(() => {
