@@ -25,6 +25,7 @@ export default function Lobby({ active, socket, playerName, rooms, handleRoomJoi
     return <div className="Lobby">
         <div className="MainPanel">
             <h1>Aktuelle Spielräume</h1>
+            <p hidden={rooms.length > 0}>Derzeit keine offenen Spielräume</p>
             <ul className="LobbyGameList">
                 {
                     rooms.map((info, index) =>
@@ -39,5 +40,5 @@ export default function Lobby({ active, socket, playerName, rooms, handleRoomJoi
             </div>
             <Chat active={active} socket={socket} playerName={playerName} />
         </div>
-    </div>
+    </div >
 }
