@@ -37,12 +37,15 @@ export default function LandingPage({ active, playerName, randomName, handleName
 
                     <h1>Willkommen bei<br />GeoCatcher.</h1>
 
-                    <h3>Eine Vorfolgungsjagd in deiner Stadt!</h3>
+                    <h3>Eine Verfolgungsjagd in deiner Stadt!</h3>
 
                     <p>
                         Erstelle deine eigene Karte oder wähle eine unter den bereits erstellten Karten.
                         Schlüpfe in die Rolle eines Detektivs oder entkomme als Mister X deinen Verfolgern.
                         Plane deine Spielzüge und trickse deine Gegner aus.
+                    </p>
+                    <p>
+                        Derzeit befindet sich Geo-Catcher noch in der offenen Betaphase. Hilf uns mit deinem Feedback nach Ende eines Spiels dabei, GeoCatcher weiter zu verbessern!
                     </p>
                 </div>
 
