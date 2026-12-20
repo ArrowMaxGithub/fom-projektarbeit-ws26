@@ -18,7 +18,7 @@ export default function PrivacyPolicy() {
             </p>
 
             <p>
-                Für die Nutzung der Anwendung ist die Angabe persönlicher Informationen wie Klarname, Anschrift oder E-Mail-Adresse nicht erforderlich.
+                Für die Nutzung der Anwendung ist die Angabe persönlicher Informationen von Nutzern wie Klarname, Anschrift oder E-Mail-Adresse nicht erforderlich.
             </p>
 
             <h2>2. Verantwortliche Stelle</h2>
@@ -27,7 +27,8 @@ export default function PrivacyPolicy() {
             </p>
 
             <p>
-                [Name und Kontaktdaten des Verantwortlichen] - Eine Email-Adresse sollte ausreichend sein
+                Maximillian Pfeil<br />
+                mp394807@gmail.com
             </p>
 
 
@@ -36,7 +37,7 @@ export default function PrivacyPolicy() {
                 Beim Zugriff auf GeoCatcher wird deine IP-Adresse aus technischen Gründen verarbeitet und in Server-Logs gespeichert.
                 Die Verarbeitung dient der Bereitstellung der Anwendung, dem Verbindungsaufbau sowie der Sicherstellung eines stabilen und sicheren Serverbetriebs.
                 Rechtsgrundlage ist das berechtigte Interesse gemäß Art. 6 Abs. 1 lit. f DSGVO.
-                Die Server-Logs werden nach [Speicherfrist] - wann? gelöscht.
+                Die Server-Logs werden nach 72 Stunden gelöscht.
             </p>
 
             <h2>4. Spielbezogene Daten</h2>
@@ -44,7 +45,7 @@ export default function PrivacyPolicy() {
                 Zur Bereitstellung der Spielfunktionen werden selbst gewählte Benutzernamen und spielbezogene Informationen verarbeitet.
                 Benutzernamen und Chatnachrichten können für andere Spielteilnehmer sichtbar sein.
                 Bitte verwende keine personenbezogenen Informationen in deinem Benutzernamen oder in Chatnachrichten.
-                Spielbezogene Daten werden nach [Speicherfrist oder Löschkriterien] - wann? gelöscht.
+                Spielbezogene Daten werden alle 15 Minuten für beendete Spiele, ansonsten 24 Stunden nach Spielbeginn für alle übrigen Spiele, gelöscht.
             </p>
 
             <p>
@@ -73,7 +74,6 @@ export default function PrivacyPolicy() {
 
             <h2>7. Betroffenenrechte</h2>
             <p>
-                Gemäß der DSGVO hast du unter den jeweiligen gesetzlichen Voraussetzungen folgende Rechte:
                 Gemäß der DSGVO hast du unter den jeweiligen gesetzlichen Voraussetzungen folgende Rechte:
             </p>
 
