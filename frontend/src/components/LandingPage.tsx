@@ -1,6 +1,11 @@
 import GameRules from "./GameRules.tsx";
 import Logo from "../assets/icon_search.svg?react";
 import PrivacyPolicy from "./PrivacyPolicy.tsx";
+import feature1 from "../assets/videos/feature-1.mp4"
+import feature2 from "../assets/videos/feature-2.mp4"
+import feature3 from "../assets/videos/feature-3.mp4"
+import feature4 from "../assets/videos/feature-4.mp4"
+import hero from "../assets/videos/hero.mp4"
 
 type LandingPageProps = {
     active: boolean,
@@ -53,7 +58,7 @@ export default function LandingPage({ active, playerName, randomName, handleName
 
                     <div className="LandingPreview">
                         <video
-                            src="/features/hero-v1.mp4"
+                            src={hero}
                             autoPlay
                             loop
                             muted
@@ -91,7 +96,7 @@ export default function LandingPage({ active, playerName, randomName, handleName
             <div className="LandingFeature">
                 <div className="LandingPreview">
                     <video
-                        src="/features/feature-1-v1.mp4"
+                        src={feature1}
                         autoPlay
                         loop
                         muted
@@ -108,7 +113,7 @@ export default function LandingPage({ active, playerName, randomName, handleName
             <div className="LandingFeature">
                 <div className="LandingPreview">
                     <video
-                        src="/features/feature-2-v1.mp4"
+                        src={feature2}
                         autoPlay
                         loop
                         muted
@@ -125,7 +130,7 @@ export default function LandingPage({ active, playerName, randomName, handleName
             <div className="LandingFeature">
                 <div className="LandingPreview">
                     <video
-                        src="/features/feature-3-v2.mp4"
+                        src={feature3}
                         autoPlay
                         loop
                         muted
@@ -142,7 +147,7 @@ export default function LandingPage({ active, playerName, randomName, handleName
             <div className="LandingFeature">
                 <div className="LandingPreview">
                     <video
-                        src="/features/feature-4-v1.mp4"
+                        src={feature4}
                         autoPlay
                         loop
                         muted

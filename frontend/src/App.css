@@ -62,7 +62,7 @@ input {
   .LandingHero {
     display: flex;
     gap: 50px;
-    max-width: 1200px;
+    max-width: 1400px;
     margin: auto;
     width: 100%;
   }
@@ -161,7 +161,7 @@ input {
     display: flex;
     flex-direction: column;
     gap: 40px;
-    max-width: 1200px;
+    max-width: 1400px;
     width: 100%;
     margin: 40px auto;
   }
@@ -651,19 +651,19 @@ input {
 }
 
 .GameRules {
-  max-width: 1200px;
+  max-width: 1400px;
   max-height: 90vh;
   overflow-y: auto;
 }
 
 .PrivacyPolicy {
-  max-width: 1200px;
+  max-width: 1400px;
   max-height: 90vh;
   overflow-y: auto;
 }
 
 .Feedback {
-  max-width: 1200px;
+  max-width: 1400px;
   max-height: 90vh;
   overflow-y: auto;
   text-align: left;
