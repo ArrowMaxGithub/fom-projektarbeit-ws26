@@ -196,7 +196,7 @@ ALTER TABLE public.karte
     FOREIGN KEY (id_hintergrund)
     REFERENCES public.hintergrund (id) 
     MATCH FULL
-    ON DELETE SET NULL 
+    ON DELETE CASCADE 
     ON UPDATE CASCADE;
 
 -- ---------
@@ -224,7 +224,7 @@ ALTER TABLE public.knoten
     FOREIGN KEY (id_karte)
     REFERENCES public.karte (id)
     MATCH FULL
-    ON DELETE RESTRICT
+    ON DELETE CASCADE
     ON UPDATE CASCADE;
 
 -- ---------
@@ -302,7 +302,7 @@ ALTER TABLE public.verbindung
     FOREIGN KEY (id_startknoten)
     REFERENCES public.knoten (id)
     MATCH FULL
-    ON DELETE RESTRICT
+    ON DELETE CASCADE
     ON UPDATE CASCADE;
 
 ALTER TABLE public.verbindung
@@ -310,7 +310,7 @@ ALTER TABLE public.verbindung
     FOREIGN KEY (id_zielknoten)
     REFERENCES public.knoten (id)
     MATCH FULL
-    ON DELETE RESTRICT
+    ON DELETE CASCADE
     ON UPDATE CASCADE;
 
 ALTER TABLE public.verbindung
@@ -354,7 +354,7 @@ ALTER TABLE public.spielzug
     FOREIGN KEY (id_verbindung)
     REFERENCES public.verbindung (id)
     MATCH FULL
-    ON DELETE RESTRICT
+    ON DELETE CASCADE
     ON UPDATE CASCADE;
 
 -- ---------
@@ -438,7 +438,7 @@ ALTER TABLE public.partie
     FOREIGN KEY (id_karte)
     REFERENCES public.karte (id)
     MATCH FULL
-    ON DELETE RESTRICT
+    ON DELETE CASCADE
     ON UPDATE CASCADE;
 
 -- ---------

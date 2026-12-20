@@ -1,5 +1,5 @@
 -- ** Database generated with pgModeler (PostgreSQL Database Modeler).
--- ** pgModeler version: 1.2.2
+-- ** pgModeler version: 1.2.3
 -- ** PostgreSQL version: 16.0
 -- ** Project Site: pgmodeler.io
 -- ** Model Author: ---
@@ -179,7 +179,7 @@ ALTER TABLE public.knoten OWNER TO postgres;
 -- ALTER TABLE public.knoten DROP CONSTRAINT IF EXISTS karte_fk CASCADE;
 ALTER TABLE public.knoten ADD CONSTRAINT karte_fk FOREIGN KEY (id_karte)
 REFERENCES public.karte (id) MATCH FULL
-ON DELETE RESTRICT ON UPDATE CASCADE;
+ON DELETE CASCADE ON UPDATE CASCADE;
 -- ddl-end --
 
 -- object: public.verkehrsmittel | type: TABLE --
@@ -235,21 +235,21 @@ ON DELETE CASCADE ON UPDATE CASCADE;
 -- ALTER TABLE public.teilnehmer DROP CONSTRAINT IF EXISTS benutzer_fk CASCADE;
 ALTER TABLE public.teilnehmer ADD CONSTRAINT benutzer_fk FOREIGN KEY (id_benutzer)
 REFERENCES public.benutzer (id) MATCH FULL
-ON DELETE RESTRICT ON UPDATE CASCADE;
+ON DELETE CASCADE ON UPDATE CASCADE;
 -- ddl-end --
 
 -- object: fk_verbindung_startknoten | type: CONSTRAINT --
 -- ALTER TABLE public.verbindung DROP CONSTRAINT IF EXISTS fk_verbindung_startknoten CASCADE;
 ALTER TABLE public.verbindung ADD CONSTRAINT fk_verbindung_startknoten FOREIGN KEY (id_startknoten)
 REFERENCES public.knoten (id) MATCH FULL
-ON DELETE RESTRICT ON UPDATE CASCADE;
+ON DELETE CASCADE ON UPDATE CASCADE;
 -- ddl-end --
 
 -- object: fk_verbindung_zielknoten | type: CONSTRAINT --
 -- ALTER TABLE public.verbindung DROP CONSTRAINT IF EXISTS fk_verbindung_zielknoten CASCADE;
 ALTER TABLE public.verbindung ADD CONSTRAINT fk_verbindung_zielknoten FOREIGN KEY (id_zielknoten)
 REFERENCES public.knoten (id) MATCH FULL
-ON DELETE RESTRICT ON UPDATE CASCADE;
+ON DELETE CASCADE ON UPDATE CASCADE;
 -- ddl-end --
 
 -- object: verkehrsmittel_fk | type: CONSTRAINT --
@@ -286,7 +286,7 @@ ON DELETE CASCADE ON UPDATE CASCADE;
 -- ALTER TABLE public.spielzug DROP CONSTRAINT IF EXISTS verbindung_fk CASCADE;
 ALTER TABLE public.spielzug ADD CONSTRAINT verbindung_fk FOREIGN KEY (id_verbindung)
 REFERENCES public.verbindung (id) MATCH FULL
-ON DELETE RESTRICT ON UPDATE CASCADE;
+ON DELETE CASCADE ON UPDATE CASCADE;
 -- ddl-end --
 
 -- object: public.ticketbestand | type: TABLE --
@@ -353,7 +353,7 @@ ON DELETE RESTRICT ON UPDATE CASCADE;
 -- ALTER TABLE public.partie DROP CONSTRAINT IF EXISTS karte_fk CASCADE;
 ALTER TABLE public.partie ADD CONSTRAINT karte_fk FOREIGN KEY (id_karte)
 REFERENCES public.karte (id) MATCH FULL
-ON DELETE RESTRICT ON UPDATE CASCADE;
+ON DELETE CASCADE ON UPDATE CASCADE;
 -- ddl-end --
 
 -- object: unq_teilnehmer_ein_benutzer_pro_partie | type: CONSTRAINT --
@@ -423,7 +423,7 @@ ALTER TABLE public.hintergrund OWNER TO postgres;
 -- ALTER TABLE public.karte DROP CONSTRAINT IF EXISTS hintergrund_fk CASCADE;
 ALTER TABLE public.karte ADD CONSTRAINT hintergrund_fk FOREIGN KEY (id_hintergrund)
 REFERENCES public.hintergrund (id) MATCH FULL
-ON DELETE SET NULL ON UPDATE CASCADE;
+ON DELETE CASCADE ON UPDATE CASCADE;
 -- ddl-end --
 
 -- object: public.feedback | type: TABLE --

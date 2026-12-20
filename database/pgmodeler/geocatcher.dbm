@@ -3,9 +3,9 @@
 CAUTION: Do not modify this file unless you know what you are doing.
  Unexpected results may occur if the code is changed deliberately.
 -->
-<dbmodel pgmodeler-ver="1.2.2" use-changelog="false" max-obj-count="21"
+<dbmodel pgmodeler-ver="1.2.3" use-changelog="false" max-obj-count="21"
 	 gen-disabled-objs-code="false" show-sys-schemas-rects="true"
-	 last-position="0,-15" last-zoom="0.8" scene-rect="-20,-20,1616.45,1114.72"
+	 last-position="0,-19" last-zoom="0.95" scene-rect="-20,-20,1616.45,1114.72"
 	 default-schema="public" default-owner="postgres"
 	 layers="Default layer"
 	 active-layers="0"
@@ -376,7 +376,7 @@ OR
 	 src-table="public.karte"
 	 dst-table="public.knoten"
 	 src-required="true" dst-required="false"
-	del-action="RESTRICT">
+	del-action="CASCADE">
 	<label ref-type="name-label">
 		<position x="-13.1447" y="-37.853"/>
 	</label>
@@ -446,7 +446,7 @@ OR
 	 src-required="false" dst-required="false"
 	del-action="RESTRICT">
 	<label ref-type="name-label">
-		<position x="-1.17184" y="-69.3181"/>
+		<position x="-9.09042" y="-75.0947"/>
 	</label>
 </relationship>
 
@@ -459,7 +459,11 @@ OR
 	 src-table="public.knoten"
 	 dst-table="public.teilnehmer"
 	 src-required="false" dst-required="false"
-	del-action="RESTRICT"/>
+	del-action="RESTRICT">
+	<label ref-type="name-label">
+		<position x="0" y="0"/>
+	</label>
+</relationship>
 
 <relationship name="partie_has_many_teilnehmer" type="rel1n" layers="0"
 	 src-col-pattern="{sc}_{st}"
@@ -472,7 +476,7 @@ OR
 	 src-required="true" dst-required="false"
 	del-action="CASCADE">
 	<label ref-type="name-label">
-		<position x="0" y="0"/>
+		<position x="5.71427" y="-5.94826"/>
 	</label>
 </relationship>
 
@@ -485,7 +489,7 @@ OR
 	 src-table="public.benutzer"
 	 dst-table="public.teilnehmer"
 	 src-required="false" dst-required="false"
-	del-action="RESTRICT">
+	del-action="CASCADE">
 	<label ref-type="name-label">
 		<position x="-19.8088" y="-34.3319"/>
 	</label>
@@ -500,7 +504,7 @@ OR
 	 src-table="public.knoten"
 	 dst-table="public.verbindung"
 	 src-required="true" dst-required="false"
-	del-action="RESTRICT">
+	del-action="CASCADE">
 	<label ref-type="name-label">
 		<position x="0" y="0"/>
 	</label>
@@ -515,7 +519,7 @@ OR
 	 src-table="public.knoten"
 	 dst-table="public.verbindung"
 	 src-required="true" dst-required="false"
-	del-action="RESTRICT">
+	del-action="CASCADE">
 	<label ref-type="name-label">
 		<position x="-36.0212" y="-63.2778"/>
 	</label>
@@ -530,7 +534,11 @@ OR
 	 src-table="public.verkehrsmittel"
 	 dst-table="public.verbindung"
 	 src-required="true" dst-required="false"
-	del-action="RESTRICT"/>
+	del-action="RESTRICT">
+	<label ref-type="name-label">
+		<position x="0" y="0"/>
+	</label>
+</relationship>
 
 <table name="spielzug" layers="0" collapse-mode="1" max-obj-count="6" z-value="0">
 	<schema name="public"/>
@@ -590,7 +598,7 @@ OR
 	 src-table="public.verbindung"
 	 dst-table="public.spielzug"
 	 src-required="false" dst-required="false"
-	del-action="RESTRICT">
+	del-action="CASCADE">
 	<label ref-type="name-label">
 		<position x="-66.7318" y="-45.9404"/>
 	</label>
@@ -728,7 +736,7 @@ OR
 	 src-table="public.karte"
 	 dst-table="public.partie"
 	 src-required="false" dst-required="false"
-	del-action="RESTRICT">
+	del-action="CASCADE">
 	<label ref-type="name-label">
 		<position x="73.4432" y="-44.6986"/>
 	</label>
@@ -810,9 +818,10 @@ OR
 	 custom-color="#fbadc0"
 	 src-table="public.hintergrund"
 	 dst-table="public.karte"
-	 src-required="false" dst-required="false">
+	 src-required="false" dst-required="false"
+	del-action="CASCADE">
 	<label ref-type="name-label">
-		<position x="49.1068" y="-17.3245"/>
+		<position x="39.1068" y="-15.465"/>
 	</label>
 </relationship>
 
