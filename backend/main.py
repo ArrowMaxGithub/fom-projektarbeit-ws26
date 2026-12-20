@@ -2,6 +2,8 @@ import asyncio
 import atexit
 import json
 import os
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import psycopg
@@ -11,15 +13,33 @@ from psycopg_pool import ConnectionPool
 from pydantic_socketio import ASGIApp, AsyncServer
 from queries import *
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    cleanup_task = asyncio.create_task(cleanup_games())
+    restart_task = asyncio.create_task(cleanup_and_restart())
+    yield
+    cleanup_task.cancel()
+    restart_task.cancel()
+    try:
+        await cleanup_task
+        await restart_task
+    except asyncio.CancelledError:
+        pass
+
+
 api = FastAPI(
     docs_url="/api/docs",
     redoc_url="/api/redoc",
     openapi_url="/api/openapi.json",
+    lifespan=lifespan,
 )
+
 sio = AsyncServer(
     async_mode="asgi",
     max_http_buffer_size=8_000_000,
 )
+
 app = ASGIApp(sio, other_asgi_app=api)
 
 user = os.getenv("POSTGRES_LOCAL_USER")
@@ -216,3 +236,62 @@ async_api = sio.asyncapi(title="API", version="1")
 Path("asyncapi.json").write_text(
     json.dumps(async_api, indent=2) + "\n", encoding="utf-8"
 )
+
+
+async def cleanup_and_restart():
+    while True:
+        now = datetime.now()
+        cutoff = (now + timedelta(days=1)).replace(
+            hour=3, minute=55, second=0, microsecond=0
+        )
+        print(f"Cleanup and restart scheduled for {cutoff}")
+        seconds = (cutoff - now).total_seconds()
+        await asyncio.sleep(seconds)
+
+        print("Cleanup and restart: notifying users")
+        for i in range(5, 0, -1):
+            await sio.emit(
+                event="chat",
+                data={
+                    "sender": "Server",
+                    "content": f"Serverneustart in {i} Minuten",
+                },
+            )
+            await asyncio.sleep(60)
+
+        await sio.emit(
+            event="chat",
+            data={
+                "sender": "Server",
+                "content": "Server startet neu",
+            },
+        )
+
+        print("Cleanup and restart")
+
+        try:
+            connected_sids = list(sio.manager.get_participants("/", None))
+            for sid in connected_sids:
+                client_sid = sid[0] if isinstance(sid, tuple) else sid
+                await sio.disconnect(client_sid)
+
+            cleanup_truncate()
+            with pool.connection() as conn, conn.transaction():
+                cursor = conn.cursor()
+                game_infos = get_game_infos(cursor)
+                await sio.emit("lobby", game_infos, room="lobby")
+        except BaseException as e:  # noqa: BLE001
+            print(e)
+        print("Cleanup and restart done")
+
+
+async def cleanup_games():
+    while True:
+        await asyncio.sleep(900)
+        print("Cleanup games")
+        with pool.connection() as conn, conn.transaction():
+            cursor = conn.cursor()
+            cleanup_ended_games(cursor)
+            game_infos = get_game_infos(cursor)
+            await sio.emit("lobby", game_infos, room="lobby")
+        print("Cleanup games done")

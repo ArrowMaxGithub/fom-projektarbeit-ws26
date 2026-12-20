@@ -1,7 +1,34 @@
 import itertools
+import os
 
+import psycopg
 from models import *
 from psycopg.cursor import Cursor
+
+
+def cleanup_truncate():
+    dbname = os.getenv("POSTGRES_DB")
+    superpassword = os.getenv("POSTGRES_PASSWORD")
+    conninfo = f"host=database port=5432 dbname={dbname} user=postgres password={superpassword}"
+
+    with psycopg.connect(conninfo) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            t"""
+                TRUNCATE benutzer, partie, teilnehmer, ticketbestand, ticketverbrauch, spielzug
+                        RESTART IDENTITY
+                        CASCADE;
+            """
+        )
+
+
+def cleanup_ended_games(cursor: Cursor):
+    cursor.execute(
+        t"""
+            DELETE FROM partie AS p
+            WHERE p.status IN ('beendet', 'abgebrochen');
+        """
+    )
 
 
 def get_background(cursor: Cursor, map_id: int) -> bytes:
