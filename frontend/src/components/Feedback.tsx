@@ -142,16 +142,16 @@ export default function Feedback({ socket, playerId, gameId, onSubmitted, onErro
 
                 <h2>Fragenkatalog</h2>
 
-                {questions.map((question, index) =>
-                    <fieldset key={index}>
-                        <legend>{index + 1}. {question}</legend>
+                {questions.map((question, q_index) =>
+                    <fieldset key={q_index}>
+                        <legend>{q_index + 1}. {question}</legend>
 
-                        {[0, 1, 2, 3, 4, 5].map((value, index) =>
-                            <label title={likert[index]} key={value}>
+                        {[0, 1, 2, 3, 4, 5].map((value, v_index) =>
+                            <label title={likert[v_index]} key={value}>
                                 <input
-                                    title={likert[index]}
+                                    title={likert[v_index]}
                                     type="radio"
-                                    name={`frage_${index + 1}`}
+                                    name={`frage_${q_index + 1}`}
                                     value={value}
                                     required
                                 />
@@ -165,12 +165,12 @@ export default function Feedback({ socket, playerId, gameId, onSubmitted, onErro
 
                 <p>Bitte gib keine personenbezogenen Informationen an.</p>
 
-                {openQuestions.map((question, index) =>
-                    <div key={index}>
+                {openQuestions.map((question, q_index) =>
+                    <div key={q_index}>
                         <label>
                             <p>{question}</p>
                             <textarea
-                                name={`freitext_${index + 1}`}
+                                name={`freitext_${q_index + 1}`}
                                 rows={3}
                             />
                         </label>
